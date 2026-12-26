@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert;
 uniform sampler2D grid:filter_linear,repeat_disable;
+uniform float reach=30.;
 uniform float season=0.;
 varying vec3 color;
 float hash(vec2 p){
@@ -21,7 +22,7 @@ void vertex(){
  vec4 datum=textureLod(grid,(q+.5)/grid_size,0.);
  float ht=dot(datum.rg,vec2(1.9921875,510.));
  float road=datum.b*25.5;
- float fade=1.-smoothstep(20.,30.,length(p-CAMERA_POSITION_WORLD.xz));
+ float fade=1.-smoothstep(reach*.68,reach,length(p-CAMERA_POSITION_WORLD.xz));
  float border=smoothstep(2.6,4.4,road+seed*.45);
  float wild=sin(p.x*.63+p.y*.23)*sin(p.y*.91-p.x*.15);
  float grass=1.-smoothstep(85.,168.,length(p+vec2(6490.,860.)));

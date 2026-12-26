@@ -32,7 +32,7 @@ var clock_s:=0.
 var paddles:Array[Node3D]=[]
 var hands:Array=[]
 var effort:=0.
-var clothes=preload("res://scripts/seated_coat.gd").new()
+var clothes
 var lamps:Array[OmniLight3D]=[]
 var water:ShaderMaterial
 var rustle:Array[AudioStreamOggVorbis]=[]
@@ -85,6 +85,11 @@ func _build()->void:
 		lamp.light_energy=2.64
 		lamp.visible=false
 		lamps.append(lamp)
+	_build_vessel()
+	_moor(0)
+	print("[Skiff] ",snappedf(maximum,.1)," m · strokes ",rustle.size())
+
+func _build_vessel()->void:
 	add_child(skiff)
 	boat.hull(skiff)
 	for j in 2:
@@ -101,11 +106,10 @@ func _build()->void:
 		fx.bus=&"Exterior"
 		fx.position=Vector3(.54 if j==0 else -.54,.17,.0)
 		pull.append(fx)
-	_moor(0)
-	print("[Skiff] ",snappedf(maximum,.1)," m · strokes ",rustle.size())
 
 func _make_hands()->void:
 	if not hands.is_empty():return
+	clothes=preload("res://scripts/seated_coat.gd").new()
 	clothes.build(skiff,boat)
 	for j in 2:
 		var arm=preload("res://scripts/oarsman.gd").new()
@@ -234,6 +238,9 @@ func _update_boat(_dt:float)->void:
 	var a:=path.sample_baked(maxf(0.,distance-1.75),true)
 	var b:=path.sample_baked(minf(maximum,distance+1.75),true)
 	var f:=(b-a).normalized()*direction
+	_pose_boat(p,f,SURFACE,_dt)
+
+func _pose_boat(p:Vector3,f:Vector3,surface_y:float,_dt:float)->void:
 	head=atan2(-f.x,-f.z)
 	var motion:=smoothstep(.04,1.54,speed)
 	var pitch:=.0037*sin(clock_s*1.724)+.0064*motion*sin(cycle*TAU)
@@ -259,7 +266,7 @@ func _update_boat(_dt:float)->void:
 		o.basis=basis*Basis(Vector3.RIGHT,signx*(.213+1.28*feather))
 		if passage:
 			var crest:=o.global_transform*Vector3(1.616*signx,0.,0.)
-			if crest.y<SURFACE:splash_now=true
+			if crest.y<surface_y:splash_now=true
 		if hands.size()>j:
 			if passage:
 				var grip:=o.transform*Vector3(-.618*signx,0.,0.)

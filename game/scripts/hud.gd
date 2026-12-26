@@ -19,7 +19,7 @@ const KEY_HINTS := [
 	["G  /  M", "地标导览    /    交互地图"],
 	["逗号  /  E","行记与音量    /    近处互动"],
 	["B  /  回车","院内木作    /    自动登山、骑行"],
-	["Insert / Ctrl+E", "上下电动车    C 切视角"],
+	["Ctrl + E", "上下电动车    C 切视角"],
 	["地图搜索", "延庆骑行起点    骑车后按回车"],
 	["I  /  E", "背包与差事    /    拾取、交谈"],
 	["F9", "起飞或返回    空格升    Ctrl 降"],
@@ -216,7 +216,7 @@ func _build_map_panel() -> void:
 	map_view.custom_minimum_size = Vector2(304.0, 226.0)
 	map_view.setup(world, player, mats, false)
 	v.add_child(map_view)
-	var foot := _lbl("Insert 骑车   ·   M 地图   ·   G 导览", "sans", 12, TEXT_DIM)
+	var foot := _lbl("Ctrl + E 骑车   ·   M 地图   ·   G 导览", "sans", 12, TEXT_DIM)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(foot)
 	trail_status=foot
@@ -566,7 +566,7 @@ func _build_splash() -> void:
 	gap2.custom_minimum_size = Vector2(0.0, 8.0)
 	gap2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(gap2)
-	var tag := _lbl("逗号键 去处与声音     E 互动     G 导览     M 地图     Insert 电动车", "serif", 19, Color(0.965, 0.945, 0.905, 0.88), 6)
+	var tag := _lbl("逗号键 去处与声音     E 互动     G 导览     M 地图     Ctrl + E 电动车", "serif", 19, Color(0.965, 0.945, 0.905, 0.88), 6)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tag)
 	_splash_tip = _lbl("按任意键进入街区   ·   鼠标转向   ·   WASD 行走", "sans_medium", 15, GOLD_SOFT, 4)
@@ -618,12 +618,12 @@ func _process(_delta: float) -> void:
 		var metres:int=player.route_index if player.reverse_route else (player.west.road.size() if player.western_tour else player.north.road.size())-player.route_index
 		trail_status.text="%02d km/h   ·   距%s %.1f km   ·   Enter 停车"%[roundi(absf(player.bike_speed)*3.6),(("东口" if player.reverse_route else "北口") if player.western_tour else ("沙河" if player.reverse_route else "延庆")),metres*.001]
 	elif world.north and world.north.ridge_distance(pos)<4. and not player.flying:
-		trail_status.text="北岭步道    Enter 上山   ·   Shift + Enter 下山" if not player.riding else "北岭步道    Insert 下车步行"
+		trail_status.text="北岭步道    Enter 上山   ·   Shift + Enter 下山" if not player.riding else "北岭步道    Ctrl + E 下车步行"
 	elif world.west and world.west.AREA.has_point(pos) and not player.flying:
 		var title:String=world.west.Sites.STOPS[world.west.Sites.closest(pos)][0]
 		var mode:="骑行" if player.riding else "步行"
-		trail_status.text="西山 · %s    %d m    Enter 沿路%s    Shift + Enter 反向"%[title,roundi(player.position.y),mode] if world.west.trail(pos)<5. else "西山 · %s    %d m    M 看山路    Insert 上下车"%[title,roundi(player.position.y)]
-	elif player.riding:trail_status.text="%02d km/h   ·   空格刹车   C 视角   Insert 下车"%roundi(absf(player.bike_speed)*3.6)
+		trail_status.text="西山 · %s    %d m    Enter 沿路%s    Shift + Enter 反向"%[title,roundi(player.position.y),mode] if world.west.trail(pos)<5. else "西山 · %s    %d m    M 看山路    Ctrl + E 上下车"%[title,roundi(player.position.y)]
+	elif player.riding:trail_status.text="%02d km/h   ·   空格刹车   C 视角   Ctrl + E 下车"%roundi(absf(player.bike_speed)*3.6)
 	elif near_index in [50,52] and not player.flying:trail_status.text="Enter 登城    ·    Shift+Enter 另一侧"
 	elif player.balcony:trail_status.text="望京楼    滚轮变焦    Enter 下楼"
 	elif player.on_summit():trail_status.text="百望山    登顶    Enter 登楼远眺"

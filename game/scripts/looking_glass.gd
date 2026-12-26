@@ -3,6 +3,8 @@ extends Node
 ## The mask includes the actual 3D shoreline, trees, bridges, skiff and houses.
 ## No ground, underwater walls, UI or water surfaces enter this pass.
 const REFLECT:=1<<18
+const S=preload("res://scripts/lake_sites.gd")
+var tarn:ShaderMaterial
 var h
 var mirror:SubViewport
 var eye:Camera3D
@@ -46,6 +48,11 @@ func _include(n:Node)->void:
 func _initialize()->void:
 	var w=h.world
 	mat=w.mats.water_material
+	tarn=w.west.get_node("LuxueTan").water
+	_include(h.lake.structures)
+	_include(h.lake.skiff.skiff)
+	_include(h.lake.buoy)
+	_include(w.west.get_node("LuxueTan/PineBoardwalk"))
 	# Lives in the parent's 3D world, with independent postprocessing.
 	mirror=SubViewport.new()
 	mirror.name="WaterMirror"
@@ -101,6 +108,8 @@ func _apply_surface(enable:bool)->void:
 		epoch=.0
 
 func _height(p:Vector3)->float:
+	var lake_pos:=p-S.ORIGIN
+	if absf(lake_pos.y)<24. and absf(lake_pos.x)<178. and absf(lake_pos.z)<105.:return S.ORIGIN.y
 	if p.y<.179:return -100.
 	if absf(p.y-94.)<13. and absf(p.x+6088.)<592. and absf(p.z+10180.7)<135.:return 93.103
 	if p.y>17.4:return -100.
@@ -114,7 +123,7 @@ func _height(p:Vector3)->float:
 
 func _process(dt:float)->void:
 	var camera:Camera3D=h.player.camera
-	if not camera.current or h.main.atlas_open or h.main.window_guard.compact or h.main.window_guard.active:
+	if not camera.current or h.main.atlas_open or h.main.window_guard.compact or h.main.window_guard.active or h.hud.bigmap_visible:
 		_apply_surface(false)
 		return
 	var f:Transform3D=camera.global_transform
@@ -123,6 +132,11 @@ func _process(dt:float)->void:
 		check=.15
 		place=f.origin
 		sheet=_height(f.origin)
+	var active:ShaderMaterial=tarn if is_equal_approx(sheet,S.ORIGIN.y) else h.world.mats.water_material
+	if mat!=active:
+		_apply_surface(false)
+		mat.set_shader_parameter("mirror_map",null)
+		mat=active
 	_apply_surface(sheet>-.1 and f.basis.z.y>-.685)
 	if not current:return
 	epoch-=dt
@@ -136,7 +150,8 @@ func _process(dt:float)->void:
 		mat.set_shader_parameter("mirror_gain",0.)
 	previous_sheet=sheet
 	if epoch>0. and jump<.083 and turn<.000021 and is_equal_approx(last_fov,camera.fov):return
-	epoch=.053
+	var rules:Dictionary=h.lake.rules
+	epoch=(rules.balancedMirrorIntervalMs if h.main.window_guard.balanced else rules.mirrorIntervalMs)*.001
 	var dir:=-f.basis.z
 	var up:=f.basis.y
 	dir.y=-dir.y

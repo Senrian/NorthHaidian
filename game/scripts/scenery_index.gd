@@ -5,7 +5,8 @@ const Bookmark=preload("res://scripts/bookmark.gd")
 const Market=preload("res://scripts/market_sites.gd")
 const West=preload("res://scripts/west_sites.gd")
 const City=preload("res://scripts/city_district.gd")
-const COUNT=City.FIRST+3
+const Lake=preload("res://scripts/lake_sites.gd")
+const COUNT=Lake.FIRST+8
 const TOPICS:=[
  "gate","house","camera","house","house","water","house","bird","tree","house","house","house","gate","bike",
  "gate","wall","wall","wall","tree","house","wall","tree","water","train","house","house","gate","water","gate","water","peak",
@@ -52,7 +53,7 @@ static func build(h)->Array:
   if i in [39,40]:brief="回车沿路登山　·　Shift + 回车走北脊"
   if i==41:brief="在望京楼旁按回车上楼观景"
   if i in [50,51,52,53,68,69]:brief="靠近城墙步道按回车，可沿路游览"
-  if i in [59,60]:brief="Insert 骑车　·　回车沿路骑行"
+  if i in [59,60]:brief="Ctrl + E 骑车　·　回车沿路骑行"
   results.append(record(TOPICS[i],"地标",lm.name,lm.pos,lm.desc,brief,i,region(i)))
  for i in 10:
   var r:Array=Routes.SCENES[i]
@@ -81,6 +82,19 @@ static func build(h)->Array:
   var pos:Vector3=City.STARTS[i]
   var item:=record("shop","商场",City.NAMES[i],Vector2(pos.x,pos.z),City.DESC[i],City.TIPS[i],City.FIRST+i,"步行街   ·   商店与展览   ·   创作街景")
   item.match+=" "+City.EXTRA[i]
+  results.append(item)
+ for i in Lake.PIERS.size():
+  var pos:=Lake.landing(i)
+  var tip:="E 登船　·　R 短线　·　Shift + R 环潭" if i==0 else "E 互动　·　两根灯桩之间可以登船"
+  var item:=record("boat","山湖",Lake.NAMES[i],Vector2(pos.x,pos.z),Lake.STORY[i],tip,Lake.FIRST+i,"芦雪潭  ·  "+Lake.TASKS[i])
+  item.match+=" 芦雪潭 自由划船 巡湖 点灯 木道 赛艇 码头 摇橹 寻标 "+Lake.TASKS[i]
+  if i==0:item.match+=" 绕灯练习 环潭长桨"
+  results.append(item)
+ for i in Lake.RACES.size():
+  var row:Array=Lake.RACES[i]
+  var pos:=Lake.landing(i+Lake.PIERS.size())
+  var item:=record("bike","山湖",row[0],Vector2(pos.x,pos.z),row[3]+" 沿路依次穿过红旗，首次完赛和刷新纪录都能拿到奖金。","W 起步计时　·　Shift 加速　·　R 退赛",Lake.FIRST+Lake.PIERS.size()+i,"西山道  ·  骑行计时")
+  item.match+=" 骑行 竞速 计时 赛道 电动车 挑战 比赛"
   results.append(item)
  return results
 static func refresh_stop(rows:Array,m)->void:

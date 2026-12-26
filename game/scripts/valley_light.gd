@@ -7,6 +7,7 @@ var e:Environment
 var sun:DirectionalLight3D
 var climate:ShaderMaterial
 var jade:ShaderMaterial
+var tarn:ShaderMaterial
 var woods:ShaderMaterial
 var time:=.0
 var _stamp:=Vector4.INF
@@ -74,6 +75,9 @@ func _start()->void:
 	# Yuhu, southern wetlands, reservoir, old gardens, the lake in the valley.
 	for lake in [[-978.,-1980.,216.,136.],[-117.,-111.,43.,35.],[211.,-2144.,159.,81.]]:
 		_drift(Vector3(lake[0],2.6,lake[1]),Vector3(2.*lake[2],10.,2.*lake[3]),climate)
+	tarn=climate.duplicate() as ShaderMaterial
+	tarn.set_shader_parameter("floor_height",168.42)
+	_drift(Vector3(-5910.,171.,-2085.),Vector3(320.,8.,176.),tarn)
 	jade=climate.duplicate() as ShaderMaterial
 	jade.set_shader_parameter("floor_height",93.1)
 	_drift(Vector3(-6088.,95.7,-10218.),Vector3(390.,10.,126.),jade)
@@ -117,6 +121,7 @@ func _process(dt:float)->void:
 	climate.set_shader_parameter("advection",gust)
 	woods.set_shader_parameter("advection",gust*.62)
 	jade.set_shader_parameter("advection",gust)
+	tarn.set_shader_parameter("advection",gust)
 	var dispersal:=clampf(early+.38*evening+.65*rain+.13*dark,0.,1.)
 	if p.distance_squared_to(_eye)>.018 or mode!=_quality or not is_equal_approx(_area,dispersal):
 		for f:FogVolume in bands:
@@ -139,6 +144,7 @@ func _process(dt:float)->void:
 	e.volumetric_fog_ambient_inject=.56-.19*gold+.12*rain
 	sun.light_volumetric_fog_energy=(1.04+.37*gold)*(.62+.38*ray)
 	climate.set_shader_parameter("density",(.0023+.013*early+.003*evening+.006*rain)*dispersal)
+	tarn.set_shader_parameter("density",(.001+.014*early+.004*evening+.005*rain)*dispersal)
 	jade.set_shader_parameter("density",(.0023+.013*early+.003*evening+.006*rain)*dispersal)
 	woods.set_shader_parameter("density",(.002+.0028*gold+.003*rain)*dispersal)
 	if h.world.mats.d.has("branch_skin"):h.world.mats.d.branch_skin.set_shader_parameter("rain",rain)

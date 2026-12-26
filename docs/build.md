@@ -1,11 +1,11 @@
-# 打开并构建西山篇
+# 打开并构建山湖篇
 
-本次发布使用 Godot 4.8 stable，渲染方式为 Forward+。主场景是 [game/main.tscn](../game/main.tscn)。运行时无需 GitHub 登录和网络连接。若只想游玩，请直接下载 [Windows x64 试玩包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-Windows-x64.zip)，完整解压后双击 HaidianField.exe。
+本次发布使用 Godot 4.8 stable。主场景是 [game/main.tscn](../game/main.tscn)。运行时无需 GitHub 登录和网络连接。安装包与附带说明可从 [Releases](https://github.com/Senrian/NorthHaidian/releases) 获取。
 
 ## 获取工程
 
-1. 下载 [v1.1.0 的源码](https://github.com/Senrian/NorthHaidian/archive/refs/tags/v1.1.0.zip) 并解压。也可以克隆仓库并切换到 v1.1.0。
-2. 资源独立发布。在源码根目录打开 PowerShell 执行下方命令。脚本从同一版本的 GitHub Release 下载资源并核对 SHA-256。如果发现已有的 game/assets，会停下以保留你的修改。
+1. 克隆仓库并进入工程根目录。
+2. 资源独立发布。在源码根目录打开 PowerShell 执行下方命令。脚本从 v1.1.0 的 GitHub Release 下载资源并核对 SHA-256。如果发现已有的 game/assets，会停下以保留你的修改。
 
 ```powershell
 .\tools\restore-assets.ps1
@@ -19,7 +19,7 @@
 
 3. 对照目录结构，确认 `game/assets/streets.scn`、`game/assets/west_land.bin` 与 `game/assets/scenery/115.bin` 都存在。资源包的 SHA-256 为 `0ae2d1940cd4b92c0630de7213098b85f04d8a536645ca6e863179afc6ee35a4`。
 4. 在 Godot 项目管理器导入 [game/project.godot](../game/project.godot)，等首次导入模型和贴图结束。按 F5 运行。Godot 会自行创建 .godot 缓存。完整导入耗用的磁盘空间和内存高于试玩包。
-5. 引擎保留“海淀北部漫游 · 湖畔小院”的应用目录名以兼容原存档，窗口标题会显示西山篇。
+5. 引擎保留“海淀北部漫游 · 湖畔小院”的应用目录名以兼容原存档，窗口标题会显示山湖篇。
 
 ## 程序入口
 
@@ -36,6 +36,24 @@
 | [game/shaders](../game/shaders) | 地形材质、植被、人物、玻璃与水面 |
 | [game/bake.gd](../game/bake.gd) | 将静态道路和城区保存为可复用的街景缓存 |
 
+## 导出 macOS 通用版
+
+在 Mac 上安装 Godot 4.8 stable 和同版本官方 macOS 导出模板。在仓库根目录运行下列命令，脚本会在缺少资源目录时下载并核对共用的 v1.1.0 资源包。已有压缩包时，可通过环境变量 `ASSETS` 指向它。
+
+```bash
+GODOT="/Applications/Godot.app/Contents/MacOS/Godot" bash tools/build-macos.sh
+```
+
+脚本依次导入、导出、核对 arm64 和 x86_64 架构、执行本地签名、运行成包测试，并将程序、操作说明和素材署名一起压入 `dist/NorthHaidian-v1.2.0-macOS-Universal.zip`。本地签名未经过 Apple 公证。归档同目录包含 SHA-256 文件。
+
+Windows 使用 Vulkan 与 Forward+。Mac 默认使用 Metal 的 Forward Mobile 路径，保留水面倒影、阴影和植被分级。若要比较体积雾和屏幕空间效果，使用引擎参数 `--rendering-method forward_plus`，放在分隔符 `--` 之前。首次编译耗时可能较长。实机采样可在图形巡览参数末尾加 `--lake-bench --frames=60`，读取日志中的 `LakeBench` 行。帧间隔中位数和第 95 百分位按真实时钟计算。
+
+## 离线配置与存档
+
+[山湖配置](../game/field/apollo.json) 使用 Apollo 发布包的 `configurations` 字段。启动时先加载内置值，再用 `user://mountain-lake.json` 中同一应用、同一命名空间的配置覆盖。可只下发部分键。应用为 `NorthHaidian`，命名空间为 `mountain-lake`，游戏不连接远端服务。取值边界见 [lake_rules.gd](../game/scripts/lake_rules.gd)。无效的覆盖值会跳过，重启后生效。距离用米，速度用米每秒，画面高度用像素，刷新间隔用毫秒。
+
+画质切换只影响三维画面，文字保留原生分辨率。旧版账本首次读取时会补齐巡湖进度和个人纪录。测试命令带上 `--shots`，避免使用游玩存档。
+
 ## 导出 Windows 版本
 
 为 Godot 4.8 安装相同版本的官方导出模板。下面的示例假设命令行能找到 godot，可将第一行换为本机 Godot 控制台程序的完整路径。
@@ -49,7 +67,7 @@ $engine = (Get-Command godot -CommandType Application).Source
 
 ## 验证
 
-在仓库根目录运行下面的脚本，直接测试已导出的 Windows 游戏。它会依次检查地图、三座商场的通行和交易、西山道与北岭的往返。每项都要求功能检查通过且游戏进程正常退出。测试以无图形窗口模式运行，不能验证屏幕画面。默认程序路径为 `dist/HaidianField.exe`。使用已下载的试玩版时，加上 `-Executable` 和实际路径。
+在仓库根目录运行下面的脚本，直接测试已导出的 Windows 游戏。它会依次检查地图、三座商场的通行和交易、西山道与北岭的往返、五处码头、两条划船赛道和三条骑行线路。每项都要求功能检查通过且游戏进程正常退出。测试以无图形窗口模式运行，不能验证屏幕画面。默认程序路径为 `dist/HaidianField.exe`。使用已下载的试玩版时，加上 `-Executable` 和实际路径。
 
 ```powershell
 .\tools\test-game.ps1
@@ -61,13 +79,14 @@ $engine = (Get-Command godot -CommandType Application).Source
 ```powershell
 $engine = (Get-Command godot -CommandType Application).Source
 Set-Location .\game
+& $engine --headless --fixed-fps 60 -- --shots=../dist/checks/lake --lake --lake-test --drive
 & $engine --headless --fixed-fps 60 -- --shots=../dist/checks/west --west-test
 & $engine --headless --fixed-fps 60 -- --shots=../dist/checks/map --map-test
 & $engine --headless --fixed-fps 60 -- --shots=../dist/checks/shops --city-test --mall-walk
 & $engine -- --shots=../dist/checks/photos --city-test --postcard --street --retail --stats
 ```
 
-最后一项需要图形窗口。可以通过 `-- --west` 进入西山页面，`-- --city` 打开商场，`-- --places` 回到湖畔小院行记，`-- --safe --west` 以轻量窗口进入西山。控制台下用 `--` 隔开引擎参数与游戏参数。
+最后一项需要图形窗口。用 `-- --shots=../dist/checks/tarn --lake --lake-test --balanced --stats` 可拍摄码头和计时赛的实机画面。默认进入山湖地图。可以通过 `-- --west` 进入西山页面，`-- --city` 打开商场，`-- --places` 回到湖畔小院行记，`-- --safe --west` 以轻量窗口进入西山。控制台下用 `--` 隔开引擎参数与游戏参数。
 
 ## 地形与素材
 

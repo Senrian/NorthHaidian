@@ -133,7 +133,7 @@ var ambience:=preload("res://scripts/ambience.gd").new()
 
 func _ready() -> void:
 	_parse_args()
-	get_window().title="京北行记 · 海淀北部漫游    /    西山篇"
+	get_window().title="京北行记 · 海淀北部漫游    /    山湖篇"
 	add_child(window_guard)
 	window_guard.install(self)
 	if _shot_mode and _shot_size != Vector2i.ZERO:
@@ -222,6 +222,12 @@ func _ready() -> void:
 	hud.landmark_selected.connect(_on_landmark_selected)
 	hud.time_requested.connect(_on_time_requested)
 
+	# Don't compile and draw the campus first when the trip starts on the lake.
+	var entry_flags:=Array(OS.get_cmdline_user_args()).filter(func(arg:String):return arg not in ["--safe","--high","--balanced","--rain","--autumn","--shower"])
+	var lake_start:=entry_flags.is_empty() or entry_flags.has("--lake")
+	if lake_start:
+		var berth:=preload("res://scripts/lake_sites.gd").landing(0)
+		player.set_view(berth,berth+Vector3.FORWARD)
 	await load_stage(100,"地图与行记已就绪")
 	get_viewport().disable_3d=false
 	await get_tree().process_frame
@@ -232,6 +238,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	player.arrived.connect(func():hud.show_toast("已到瞭望台木梯下" if player.branch==4 else "已回到北岭登山口" if player.branch==5 else "已走完西山道" if player.branch>=2 else "已抵达望京楼    按 Enter 登楼远眺",4.))
+	if _shot_mode and OS.get_cmdline_user_args().has("--lake-test"):
+		await preload("res://scripts/lake_check.gd").new().run(self)
+		get_tree().quit(0 if failures.is_empty() else 2)
+		return
 	if _shot_mode and OS.get_cmdline_user_args().has("--city-test"):
 		await preload("res://scripts/city_check.gd").new().run(self)
 		get_tree().quit(0 if failures.is_empty() else 2)
@@ -355,7 +365,7 @@ func _ready() -> void:
 	var start_bike:=OS.get_cmdline_user_args().has("--ride-start")
 	var start_yq:=OS.get_cmdline_user_args().has("--yanqing")
 	var start_wall:=OS.get_cmdline_user_args().has("--greatwall")
-	_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
+	if not lake_start:_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
 	var wall_start:=OS.get_cmdline_user_args().has("--walk-wall")
 	var pass_start:=OS.get_cmdline_user_args().has("--walk-pass")
 	if wall_start or pass_start:_focus_landmark(50 if pass_start else 52,false,false)
@@ -399,7 +409,10 @@ func _ready() -> void:
 			hud.skip_intro()
 			preview_stop("city",0)
 			hud.book.map.region_focus(113)
-		elif OS.get_cmdline_user_args().has("--west") or OS.get_cmdline_user_args().is_empty():
+		elif lake_start:
+			hud.skip_intro()
+			preview_stop("lake",0)
+		elif OS.get_cmdline_user_args().has("--west"):
 			hud.skip_intro()
 			preview_stop("west",0)
 			hud.book._region(101)
@@ -430,7 +443,7 @@ func _show_boot() -> void:
 	boot_layer.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var image:=Image.new()
-	var cover:="res://assets/scenery/102.bin"
+	var cover:="res://field/116.bin"
 	if FileAccess.file_exists(cover) and image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(cover))==OK:
 		var photo:=TextureRect.new()
 		photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -462,9 +475,9 @@ func _show_boot() -> void:
 	var sans:Font=load("res://assets/fonts/NotoSansSC-VF.ttf")
 	var book:=Mats.text_face(serif,680)
 	var type:=Mats.text_face(sans,520)
-	_boot_line(v,"京  北  行  记    /    西  山  篇",type,23,Color("f4ce92"))
+	_boot_line(v,"京  北  行  记    /    山  湖  篇",type,23,Color("f4ce92"))
 	_boot_line(v,"海淀北部漫游",book,79,Color("fffcf1"))
-	_boot_line(v,"沿西山道入林，顺着溪声走到青石涧。",type,25,Color("f5f0e2"))
+	_boot_line(v,"从南埠借条船，去湖心点一盏灯。",type,25,Color("f5f0e2"))
 	var space:=Control.new()
 	space.custom_minimum_size=Vector2(.0,52.)
 	v.add_child(space)
@@ -484,7 +497,7 @@ func _show_boot() -> void:
 	progress.add_theme_stylebox_override("background",bg_style)
 	v.add_child(progress)
 	progress.value_changed.connect(func(amount:float):_boot_stamp.text="%d  %%"%int(amount))
-	var note:=_boot_line(bg,"青石涧     /     实机取景        02",type,18,Color("fcf6e1"))
+	var note:=_boot_line(bg,"芦雪潭     /     实机取景        01",type,18,Color("fcf6e1"))
 	note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	note.position-=Vector2(73.,48.)
 
@@ -623,7 +636,7 @@ func _handle_key(keycode: int,ctrl:=false,shift:=false) -> void:
 	if keycode==KEY_INSERT or keycode==KEY_QUOTELEFT or (ctrl and keycode==KEY_E):
 		if hud.guide_visible or hud.bigmap_visible:return
 		player.toggle_bike()
-		hud.show_toast("电动车    W 加速  ·  A/D 转向  ·  空格刹车  ·  C 切视角" if player.riding else "已下车    按 Insert 再次骑行",3.)
+		hud.show_toast("电动车    W 加速  ·  A/D 转向  ·  空格刹车  ·  C 切视角" if player.riding else "已下车    按 Ctrl + E 再次骑行",3.)
 		return
 	if keycode==KEY_C and player.riding:
 		player.toggle_bike_camera()
@@ -729,6 +742,7 @@ func preview_stop(kind:String,id:int)->void:
 		"shop":slot=98+id
 		"west":slot=101+id
 		"city":slot=113+id
+		"lake":slot=preload("res://scripts/lake_sites.gd").FIRST+id
 		"bookmark":slot=preload("res://scripts/scenery_index.gd").COUNT
 	hud.set_bigmap_visible(true,slot)
 	_update_mouse()
@@ -747,7 +761,8 @@ func travel_from_map(slot:int)->void:
 	elif slot<98:life.lens.frame_stop(slot-90)
 	elif slot<101:life.market.arrive(slot-98)
 	elif slot<113:world.west.arrive(slot-101)
-	else:preload("res://scripts/city_district.gd").arrive(life,slot-113)
+	elif slot<preload("res://scripts/lake_sites.gd").FIRST:preload("res://scripts/city_district.gd").arrive(life,slot-113)
+	else:life.lake.arrive(slot-preload("res://scripts/lake_sites.gd").FIRST)
 	hud.book.entered(slot)
 
 

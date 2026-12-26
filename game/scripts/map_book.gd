@@ -8,7 +8,7 @@ const LINE:=Color("42564f")
 const DARK:=Color("12221f")
 const BASE:=Color("1b302b")
 const HOVER:=Color("38574a")
-const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","足迹"]
+const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","山湖","足迹"]
 var hud
 var m
 var map
@@ -39,6 +39,8 @@ var _ui_visible:=true
 var _ferry_pause:=false
 var _moving:=false
 var _is_search:=false
+var race_links:Array[Button]=[]
+var map_help:Label
 var counter:Label
 var stamps:Dictionary={}
 var _logfile:=""
@@ -131,9 +133,9 @@ func setup(parent_hud)->void:
  _block(frame,0,0,1552,2,GOLD)
  _block(frame,0,75,1552,1,LINE)
  _label("京 北 舆 图",26,9,208,60,31,PAPER,"serif_bold")
- _label("海淀  /  昌平  /  延庆",220,21,225,40,17,MUTED)
+ _label("海淀  /  昌平  /  延庆",217,21,179,40,16,MUTED)
  for i in CATEGORIES.size():
-  filters.append(_action(CATEGORIES[i],439+69*i,18,63,40,_filter.bind(i),18))
+  filters.append(_action(CATEGORIES[i],396+66*i,18,60,40,_filter.bind(i),18))
  counter=_label("",1071,18,151,40,17,GOLD)
  _action("背包",1223,18,77,40,_inventory)
  _action("京北行记",1310,18,100,40,_journal)
@@ -151,7 +153,11 @@ func setup(parent_hud)->void:
  hud.bigmap_view=map
  _place(frame,map,24,147,990,624)
  map.picked.connect(_picked)
- _label("拖动平移    /    滚轮缩放    /    右键全图    /    点击标记查看介绍",26,785,810,54,17,MUTED)
+ map_help=_label("拖动平移    /    滚轮缩放    /    右键全图    /    点击标记查看介绍",26,785,810,54,17,MUTED)
+ for i in 4:
+  var dest:int=Index.Lake.FIRST+(0 if i==0 else i+4)
+  var text:String=["巡湖  ·  南埠船行","短坡  ·  0.84 公里","越岭  ·  2.02 公里","长程  ·  8.59 公里"][i]
+  race_links.append(_action(text,24+216*i,791,203,42,_list_pick.bind(dest),17))
  _action("－",909,790,48,42,_zoom.bind(.74),23)
  _action("＋",966,790,48,42,_zoom.bind(1.35),23)
  _block(frame,1037,76,1,755,LINE)
@@ -209,7 +215,8 @@ func bind(owner_node)->void:
   elif i<98:_visited_points.append(m.life.lens.FIELD_STOPS[i-90][2])
   elif i<101:_visited_points.append(Index.Market.landing(i-98))
   elif i<Index.City.FIRST:_visited_points.append(Index.West.landing(i-101))
-  else:_visited_points.append(Index.City.STARTS[i-Index.City.FIRST])
+  elif i<Index.Lake.FIRST:_visited_points.append(Index.City.STARTS[i-Index.City.FIRST])
+  else:_visited_points.append(Index.Lake.landing(i-Index.Lake.FIRST))
  if not m._shot_mode and not m._selftest:_logfile="user://journey_stamps.json"
  _load_stamps()
 
@@ -315,7 +322,7 @@ func _region(i:int)->void:
 func _filter(i:int)->void:
  _set_text_empty()
  group="" if i==0 else CATEGORIES[i]
- _refresh(-1,true)
+ _refresh(Index.Lake.FIRST if group=="山湖" else -1,true)
  if group=="西山":map.region_focus(101)
  if group=="商场":map.region_focus(Index.City.FIRST)
 
@@ -353,11 +360,12 @@ func open_at(i:=-1)->void:
  show()
  _set_text_empty()
  Index.refresh_stop(rows,m)
- origin=Vector2(hud.player.position.x,hud.player.position.z)
+ var eye:Vector3=hud.player.camera.global_position if m.life.lake.skiff.passage else hud.player.position
+ origin=Vector2(eye.x,eye.z)
  _moving=false
  map.dragging=false
  var recovery:=i==Index.COUNT
- group="足迹" if recovery else ("商场" if i>=Index.City.FIRST else ("西山" if i>=101 else ""))
+ group="足迹" if recovery else ("山湖" if i>=Index.Lake.FIRST else ("商场" if i>=Index.City.FIRST else ("西山" if i>=101 else "")))
  map.region_focus(-2)
  for j in regions.size():_highlight(regions[j],i==-1 and j==1)
  _refresh(i,i>=0)
@@ -383,6 +391,8 @@ func _refresh(wanted:int,move:bool)->void:
   elif group!="" and item.group!=group:continue
   if query!="" and query not in (str(item.match)+" "+str(item.when)).to_lower():continue
   filtered.append(i)
+ map_help.visible=group!="山湖"
+ for chip in race_links:chip.visible=group=="山湖"
  map.filter_group="" if group=="足迹" else group
  map.screen_ids=filtered.duplicate() if filtered else [-1]
  for j in filters.size():_highlight(filters[j],not _is_search and (group==CATEGORIES[j] or (group=="" and j==0)))
@@ -443,6 +453,9 @@ func _order(anchor:int)->void:
 func _choose(i:int,move:bool)->void:
  if i<0 or i>=rows.size():return
  selected=i
+ for j in race_links.size():
+  var station:=i-Index.Lake.FIRST
+  _highlight(race_links[j],j==(0 if station<Index.Lake.PIERS.size() else station-4))
  map.selected_site=i
  if move:map.focus_site(i)
  map.queue_redraw()
@@ -462,10 +475,21 @@ func _choose(i:int,move:bool)->void:
  dist.text="就在附近" if d<5 else ("%d 米"%roundi(d) if d<1000. else "%.1f 公里"%(d*.001))
  go.text="回到记录点" if i==Index.COUNT else "前往这里"
  go.disabled=false
+ if row.group=="山湖":
+  var site:=i-Index.Lake.FIRST
+  if site>=Index.Lake.PIERS.size():
+   go.text="开始骑行挑战"
+   var best:=int(m.life.market.account.data.lake_times.get(str(site-Index.Lake.PIERS.size()+2),0))
+   if best:tips.text="个人最佳  "+m.life.lake.duration(best)+"    ·    R 退赛"
+  elif site==0:
+   story.text="船头朝着湖心。按 E 登船，W 起桨，A、D 转向，靠近灯桩按 E 上岸。也可走环湖木道，去三处岸站点灯。\n"+m.life.lake.status()
  picture.texture=null
  picture.show()
  if row.photo>=0:
   var f:="res://assets/scenery/%02d.bin"%row.photo
+  if row.group=="山湖":
+   f="res://field/%d.bin"%row.photo
+   if not FileAccess.file_exists(f):f="res://assets/scenery/108.bin"
   if row.photo>=98 and row.photo<101 and not FileAccess.file_exists(f):f="res://assets/scenery/%02d.bin"%[82,0,45][row.photo-98]
   if FileAccess.file_exists(f):
    var image:=Image.new()

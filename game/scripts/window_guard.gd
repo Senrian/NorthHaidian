@@ -12,6 +12,7 @@ var was_maximized:=false
 var resizing:=false
 var pending_size:=false
 var testing:=false
+var rules:Dictionary
 var compact:=false
 var balanced:=false
 var _scale_queued:=false
@@ -43,6 +44,8 @@ func install(owner_node)->void:
 	hide()
 	testing=main._shot_mode or main._selftest
 	compact=OS.get_cmdline_user_args().has("--safe")
+	rules=main.life.lake.rules
+	balanced=not compact and ("--balanced" in OS.get_cmdline_user_args() or (bool(rules.balancedByDefault) and not testing and not "--high" in OS.get_cmdline_user_args()))
 	if not testing or OS.get_cmdline_user_args().has("--window-test"):
 		surface=preload("res://scripts/present_log.gd").new()
 		OS.add_logger(surface)
@@ -58,7 +61,7 @@ func install(owner_node)->void:
 			if compact:
 				w.size=Vector2i(1152,648)
 				w.move_to_center()
-		Engine.max_fps=60
+		Engine.max_fps=rules.maxFps
 	else:
 		set_process(false)
 		set_process_input(false)
@@ -166,7 +169,7 @@ func _scene_scale()->void:
 	if not w or closing or w.size.x<32 or w.size.y<32 or w.mode==Window.MODE_MINIMIZED:return
 	if w.content_scale_mode!=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS:return
 	var used:=minf(float(w.size.x)/16.,float(w.size.y)/9.)
-	var target:=80. if compact else (120. if balanced else 160.)
+	var target:float=rules[_profile()+"HeightPx"]/9.
 	var factor:=clampf(target/maxf(used,1.),.375,1.)
 	if absf(factor-1.)<.002:factor=1.
 	var algorithm:=Viewport.SCALING_3D_MODE_FSR if factor<.999 else Viewport.SCALING_3D_MODE_BILINEAR
@@ -181,19 +184,28 @@ func _swap_quality()->void:
 	compact=not compact
 	_set_quality()
 
+func _profile()->String:
+	return "light" if compact else ("balanced" if balanced else "high")
+
 func _set_quality()->void:
 	if not main.world:return
-	if not testing or "--window-test" in OS.get_cmdline_user_args() or "--map-test" in OS.get_cmdline_user_args() or "--shop-test" in OS.get_cmdline_user_args():
+	if not testing or "--balanced" in OS.get_cmdline_user_args() or "--window-test" in OS.get_cmdline_user_args() or "--map-test" in OS.get_cmdline_user_args() or "--shop-test" in OS.get_cmdline_user_args():
 		w.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		w.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 		w.content_scale_size=Vector2i(1600,900)
 		_scene_scale()
-	w.use_taa=not compact
+	var advanced:=RenderingServer.get_current_rendering_method()=="forward_plus"
+	var profile:=_profile()
+	w.mesh_lod_threshold=rules[profile+"MeshLodPx"]
+	main.player.camera.far=rules[profile+"FarM"]
+	w.use_taa=advanced and not compact
+	if not advanced:w.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	main.world.env.ssil_enabled=false
-	main.world.env.ssr_enabled=not compact
-	main.world.env.ssao_enabled=not compact
+	main.world.env.ssr_enabled=advanced and not (compact or balanced)
+	main.world.env.ssao_enabled=advanced and not compact
 	main.world.env.glow_enabled=not compact
-	main.world.sun.directional_shadow_max_distance=112. if compact else 223.
+	main.world.sun.directional_shadow_max_distance=rules[profile+"ShadowM"]
+	main.world.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if profile=="high" else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_text()
 
 func pause()->void:
@@ -228,7 +240,7 @@ func lost()->void:
 func regained()->void:
 	if closing:return
 	inactive=false
-	Engine.max_fps=60
+	Engine.max_fps=rules.maxFps
 	restores+=1
 	_schedule_probe()
 	watch=3
@@ -430,7 +442,7 @@ func quit_game()->void:
 func _input(event:InputEvent)->void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:return
 	var k:InputEventKey=event
-	if (k.ctrl_pressed and k.keycode==KEY_Q) or (k.alt_pressed and k.keycode==KEY_F4):
+	if ((k.ctrl_pressed or k.meta_pressed) and k.keycode==KEY_Q) or (k.alt_pressed and k.keycode==KEY_F4):
 		get_viewport().set_input_as_handled()
 		quit_game()
 	elif k.keycode==KEY_BACKSPACE and k.ctrl_pressed:

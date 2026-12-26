@@ -33,6 +33,7 @@ var update:=.0
 var weather:=-1
 var last:=Vector3.INF
 var tree0:=0
+var crown_lods:=[]
 
 static func install(h,west)->void:
     var shore:=new()
@@ -167,17 +168,17 @@ func _walkway()->void:
         var right:=side*1.296
         _rail(g,Vector3(right,.0,-START),Vector3(right,.0,-TAIL),11)
         _rail(g,Vector3(right,.0,-TAIL),Vector3(side*3.314,.0,-TAIL),1,false)
-        _rail(g,Vector3(side*3.314,.0,-TAIL),Vector3(side*3.314,.0,-END),2,false)
+        # The ring walk joins the two sides of the landing.
     _rail(g,Vector3(-3.314,.0,-END),Vector3(3.314,.0,-END),4,false,true)
-    # A narrow slatted bench looks out between two posts on the eastern return.
+    # A short bench now sits against the front rail, clear of the ring walk.
     for i in 4:
-        g.box(WOOD[1],Vector3(.102,.058,2.152),Vector3(2.438+.113*i,TOP+.426,-32.14))
+        g.box(WOOD[1],Vector3(1.61,.058,.102),Vector3(2.35,TOP+.426,-34.61+.113*i))
     for s:float in [-1.,1.]:
-        var z:=-32.14+s*.831
-        g.box(WOOD[0],Vector3(.508,.071,.107),Vector3(2.607,TOP+.363,z))
+        var x:=2.35+s*.651
+        g.box(WOOD[0],Vector3(.107,.071,.508),Vector3(x,TOP+.363,-34.44))
         for j in 2:
-            g.box(WOOD[2],Vector3(.073,.336,.084),Vector3(2.479+.261*j,TOP+.164,z))
-    _collider(Vector3(.481,.452,2.15),Vector3(2.614,TOP+.226,-32.14))
+            g.box(WOOD[2],Vector3(.073,.336,.084),Vector3(x,TOP+.164,-34.57+.261*j))
+    _collider(Vector3(1.61,.452,.481),Vector3(2.35,TOP+.226,-34.44))
     var mesh:=g.commit(self,"PineBoardwalk",true)
     mesh.visibility_range_end=263.
     mesh.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
@@ -234,7 +235,7 @@ func _plant(k:int,p:Vector2,width:float,stretch:=1.)->void:
     var offset:Vector3=pos-basis0*form[3]
     var ripeness:=.52+.371*sin(p.x*.298+p.y*.117)+.157*sin(p.x*1.17)
     var c:=Color(rng.randf_range(.735,1.036),clampf(ripeness,.09,.991),rng.randf_range(.806,.976),1.)
-    var sector:=floori(fposmod((p-CENTER).angle()+.131,TAU)*14./TAU) if k<tree0 else 0
+    var sector:=floori(fposmod((p-CENTER).angle()+.131,TAU)*14./TAU) if k<tree0 else floori(fposmod((p-CENTER).angle()+.131,TAU)*8./TAU)
     if k==BANK.SHINGLE:c=Color(WATER+O.y-88.,.0,.0,rng.randf())
     var key:=k*16+sector
     if not batches.has(key):batches[key]=PackedFloat32Array()
@@ -270,6 +271,7 @@ func _plants(bank)->void:
     for tree:String in ["willow","pine","autumn","round"]:
         var variants:Array=region.library.get_meta(tree)
         var mesh:Mesh=variants[0][0]
+        crown_lods.append(variants[0][1])
         forms.append([mesh,null,mesh.get_aabb().size.y,Vector3.ZERO,247.])
     # Long, discontinuous colonies of Phragmites. The reflected sun has
     # room to show between the long spits and across the western shallows.
@@ -332,8 +334,23 @@ func _plants(bank)->void:
         node.name="Colony%d"%key
         node.multimesh=mm
         if model[1]:node.material_override=model[1]
-        node.visibility_range_end=float(model[4])+32.
-        node.visibility_range_end_margin=5.
+        var rules:Dictionary=hub.lake.rules
+        if k>=tree0:
+            # Split the old lake-wide groups into sectors. Each one switches
+            # between full branches and the matching silhouette independently.
+            var far:=MultiMeshInstance3D.new()
+            var low:=mm.duplicate() as MultiMesh
+            low.mesh=crown_lods[k-tree0]
+            far.multimesh=low
+            far.visibility_range_begin=rules.crownDetailM
+            far.visibility_range_end=rules.crownFarM
+            far.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
+            far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            add_child(far)
+            node.visibility_range_end=rules.crownDetailM
+        else:
+            node.visibility_range_end=float(model[4])+rules.reedsExtraM
+        node.visibility_range_end_margin=5. if k<tree0 else 0.
         node.extra_cull_margin=.36
         node.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
         node.lod_bias=.342

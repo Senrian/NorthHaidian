@@ -1,20 +1,30 @@
 <div align="center">
 
-# 海淀北部漫游 · 西山篇
+# 海淀北部漫游 · 山湖篇
 
-**从青石涧一路骑到望北垭，入夜后回杏溪里吃张热饼。**
+**天黑前推开东湾的水闸，沿着钟声划到北岸。等三处灯都亮了，就去湖心点最后一盏。**
 
-Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
+macOS 通用版　 /　Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 
-[下载 Windows 试玩包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-Windows-x64.zip)　 ·　[更新与校验](https://github.com/Senrian/NorthHaidian/releases/tag/v1.1.0)　 ·　[查看源代码](game/)　 ·　[还原资源并构建](docs/build.md)
+[下载游戏](https://github.com/Senrian/NorthHaidian/releases)　 ·　[操作说明](docs/controls.txt)　 ·　[查看源代码](game/)　 ·　[还原资源并构建](docs/build.md)
 
-[![青石涧 · 踏过石滩，走近两级瀑布](media/west-brook.jpg)](media/west-brook.jpg)
+[![芦雪潭的傍晚](media/tarn-sunset.jpg)](media/tarn-sunset.jpg)
 
 </div>
 
-**第一次游玩**　完整解压 Windows 试玩包，双击 `HaidianField.exe`。从西山地图选一个地点，点右侧的「前往这里」。游戏会沿用湖畔小院版的本机存档。随包的「西山影集.html」可以离线翻看 30 张游戏内截图。
+**第一次游玩**　完整解压，Mac 打开 `NorthHaidian.app`，Windows 运行 `HaidianField.exe`。在「山湖」地图点「前往这里」，从南埠船行出发。游戏会沿用本机的湖畔小院存档。Mac 版采用本地签名，未经 Apple 公证。
 
-**第一次打开源码**　主场景是 [main.tscn](game/main.tscn)，入口脚本是 [main.gd](game/scripts/main.gd)。[资源包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-assets.zip) 单独发布，在仓库根目录运行 `.\tools\restore-assets.ps1` 核对并还原资源，再用 Godot 4.8 打开 [game/project.godot](game/project.godot)。[构建说明](docs/build.md) 包含手动安装和测试命令。直接玩 Windows 版只需下载试玩包。
+**第一次打开源码**　主场景是 [main.tscn](game/main.tscn)。两平台共用 [v1.1.0 资源包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-assets.zip)。[构建说明](docs/build.md) 包含还原、导出与测试命令。
+
+## 从南埠借一条船
+
+- **自己掌舵**　靠近两根灯桩按 **E**。**W / S** 划桨和倒桨，**A / D** 转向，**Shift** 快划，**空格** 停船。靠岸前先减速，到灯桩前按 **E** 上岸。
+- **替守灯人巡湖**　转动东岸水车，敲响北亭的钟，再解开西边的风铃。可以顺着约 665 米的环湖木道走完三岸，最后划到灯台。第一次点亮主灯能领 48 元，之后可以登台看夜景。
+- **试试计时赛**　在南埠登船后按 **R** 练习绕标，**Shift + R** 挑战长线。想骑车就打开 **M → 山湖**，选杏坞短坡、松林越岭或西山长程。起步才计时，最长一程约 8.59 公里。按 **I** 在「山湖」中查个人纪录。
+
+| 东湾水车 | 绕灯练习 |
+| --- | --- |
+| [![晨光里的东湾水车](media/tarn-wheel.jpg)](media/tarn-wheel.jpg) | [![从南埠起桨](media/tarn-boat.jpg)](media/tarn-boat.jpg) |
 
 ## 先走一段山路
 
@@ -26,7 +36,7 @@ Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 | **望北垭** | **鹰背岭** |
 | [![垭口旁的小憩处](media/west-pass.jpg)](media/west-pass.jpg) | [![瞭望台上的望远镜](media/west-ridge.jpg)](media/west-ridge.jpg) |
 
-**WASD** 步行，**Insert** 上下电动车。站到路面按 **Enter** 沿路自动前行，**Shift + Enter** 返程，按 **WASD** 随时接管。靠近有提示的物件按 **E** 互动。**Ctrl + Q** 退出。[完整操作说明](docs/controls.txt)
+**WASD** 步行，**Ctrl + E** 或 **Insert** 上下电动车。站到路面按 **Enter** 沿路自动前行，**Shift + Enter** 返程，按 **WASD** 随时接管。靠近有提示的物件按 **E** 互动。**Ctrl + Q** 退出。[完整操作说明](docs/controls.txt)
 
 ## 逛街，顺便挣杯茶钱
 
@@ -42,7 +52,7 @@ Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 | **小满山茶** | **街边花店** |
 | [![柜台热茶](media/west-tea.jpg)](media/west-tea.jpg) | [![街上的花店](media/west-florist.jpg)](media/west-florist.jpg) |
 
-地图有 **116 个固定地点**，含本次增加的 12 个山中地点和 3 处购物空间。行人沿用五种人物模型，服装、随身物品和动作有变化。人多时偶尔重叠。山路与三处商场是创作场景。[街区资料和素材来源](docs/credits/西山篇与街区.md)
+地图有 **124 个固定条目**，包含 5 个新码头和 3 条骑行挑战。行人沿用五种人物模型，服装、随身物品和动作有变化。人多时偶尔重叠。山路与三处商场是创作场景。[街区资料和素材来源](docs/credits/西山篇与街区.md)
 
 ## 在京北住下来
 
@@ -91,13 +101,13 @@ Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 
 ## 运行说明
 
-使用 Godot 4.8 Forward+。本机测试环境为 Windows、16 GB 内存、RTX 4060 Laptop。文字按窗口像素绘制。Esc 菜单可以切换高清、均衡和轻量。在常用 16:9 屏幕上，三维场景分别以最高约 2560 × 1440、1920 × 1080 和 1280 × 720 渲染。小窗口会按实际大小绘制。
+默认使用均衡画质。首次启动需要准备图形着色器。文字按窗口像素绘制。Esc 菜单可以切换高清、均衡和轻量。在常用 16:9 屏幕上，三维场景分别以最高约 2560 × 1440、1600 × 900 和 1280 × 720 渲染。小窗口会按实际大小绘制。
 
 - F11 切换无边框全屏。切走自动暂停，回来选择「继续漫游」。
-- Ctrl + Backspace 可原地恢复到轻量窗口。Ctrl + Q 退出。
+- Ctrl + Backspace 可原地恢复到轻量窗口。Ctrl + Q 或 Mac 上的 Command + Q 退出。
 - 作品仍在打磨。部分建筑只做外观，远处植物会切换简化模型。动物、院落和季节性小溪是创作布景。地图经过压缩，请勿用作实地导航。
 - 短片与原版影集拍自本项目早期试玩版，未展示新增摊主和交易。短片使用脚本相机按固定时间步离线录制，实际帧率因设备和场景而异。
 
-**North Haidian · Western Hills** is a first-person, offline exploration game inspired by northwestern Beijing. Follow a forest trail, row through the reeds, or ride an electric bike from Shahe towards Yanqing. Windows x64, simplified Chinese.
+**North Haidian · Mountain Lake** is a first-person, offline exploration game inspired by northwestern Beijing. Follow a forest trail, row through the reeds, or ride an electric bike from Shahe towards Yanqing. macOS Universal and Windows x64, simplified Chinese.
 
 地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[衍生地图数据与格式说明](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-map-data.zip)按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。Contains modified Copernicus Sentinel data 2025. 使用了 Poly Haven 与 Mint 的 CC0 素材，字体为 Noto Sans SC 和 Noto Serif SC。[来源与许可](docs/credits/) 随试玩包附上。

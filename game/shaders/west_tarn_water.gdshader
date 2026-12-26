@@ -9,6 +9,10 @@ uniform float breeze=.75;
 uniform float shower=0.;
 uniform float autumn=0.;
 uniform vec4 ducks;
+uniform vec4 vessel;
+uniform vec4 oar_tips;
+uniform float scull_speed=0.;
+uniform float oar_age=10.;
 varying vec3 site;
 
 void vertex(){
@@ -33,6 +37,13 @@ vec2 wake(vec2 d,float t){
     float r=length(d);
     return d/max(r,.001)*sin(37.*r-4.9*t)*.048*(1.-smoothstep(.093,.817,r));
 }
+vec2 scull_rings(vec2 p,float age){
+ float r=length(p);
+ float edge=r-.73*sqrt(age);
+ float front=sin(edge*63.)*exp(-abs(edge+.12)*5.3);
+ return p/max(r,.001)*.182*front*(1.-smoothstep(.21,2.42,age));
+}
+
 void fragment(){
     float t=TIME;
     vec2 p=site.xz;
@@ -42,6 +53,17 @@ void fragment(){
     vec4 wind=texture(current_map,p*.761+vec2(-.159,.041)*t+.032*swell.rg);
     vec2 slope=(.101*(roll.rg-.5)+.077*(swell.rg-.5)+.066*(wind.rg-.5)*fade)*(.397+.422*breeze+.718*shower);
     slope*=.729+.597*roll.b;
+    vec2 world_p=p+vec2(-5910.,-2085.);
+    vec2 rel=world_p-vessel.xy;
+    if(fade>.33 && length(rel)<17.){
+        vec2 side=vec2(vessel.w,-vessel.z);
+        float aft=2.03-dot(rel,vessel.zw)*sign(scull_speed);
+        float lateral=dot(rel,side);
+        float band=abs(lateral)-.219-.398*aft+.076*(roll.b-.5);
+        float strength=smoothstep(.02,2.73,abs(scull_speed))*smoothstep(.03,1.18,aft)*(1.-smoothstep(4.,15.,aft));
+        slope+=.218*strength*sin(21.*band+wind.b)*exp(-abs(band+.29)*3.04)*(side*sign(lateral)+vessel.zw*.39);
+        if(oar_age<2.42) slope+=scull_rings(world_p-oar_tips.xy,oar_age)+scull_rings(world_p-oar_tips.zw,oar_age);
+    }
     if(fade>.33){
         slope+=wake(p-ducks.xy,t)+wake(p-ducks.zw,t+.364);
         if(shower>.01){

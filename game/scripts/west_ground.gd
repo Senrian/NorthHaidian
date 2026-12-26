@@ -82,7 +82,7 @@ func arrive(i:int)->void:
  sync(Vector2(pos.x,pos.z))
  hub.player.set_view(pos,Sites.look(i))
  hub.hud.skip_intro()
- var tip:="Enter 沿路前行    Shift + Enter 反向    Insert 骑车    E 互动"
+ var tip:="Enter 沿路前行    Shift + Enter 反向    Ctrl + E 骑车    E 互动"
  if i>=9:tip="Enter 沿小径上山    Shift + Enter 下山    E 互动" if i<11 else "E 观山    从北侧木梯下到北岭步道"
  hub.hud.arrival(("西山  ·  " if i<9 else "北岭  ·  ")+Sites.STOPS[i][0],tip)
  hub._next=.0
@@ -286,7 +286,7 @@ func _process(dt:float)->void:
   if season!=hub.world.weather:
    season=hub.world.weather
    material.set_shader_parameter("season",1. if season==1 else .0)
-   material.set_shader_parameter("wet",1. if season==2 else .0)
+   material.set_shader_parameter("wet",1. if season>=2 else .0)
    leaves.set_shader_parameter("season",1. if season==1 else .0)
  for j in mini(16,pending.size()):_cards(pending.pop_back())
 

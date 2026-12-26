@@ -46,6 +46,7 @@ var _oy := 0.0
 var _t := 0.0
 
 
+const Lake = preload("res://scripts/lake_sites.gd")
 const Hill = preload("res://scripts/baiwang.gd")
 const NORTH_BOUNDS:=Rect2(-7680.,-11324.,8192.,8704.)
 const HILL_BOUNDS:=Rect2(-1790.,-382.,642.,812.)
@@ -340,6 +341,20 @@ func _draw() -> void:
 			draw_polyline(spur,Color("efd9ad"),width*.806,true)
 			var arcade:=PackedVector2Array([_m(Vector2(-2107.,-1033.)),_m(Vector2(-2013.,-1033.))])
 			draw_polyline(arcade,Color("eac090"),width,true)
+		if large and selected_site>=Lake.FIRST+Lake.PIERS.size() and selected_site<Lake.FIRST+Lake.PIERS.size()+Lake.RACES.size():
+			var row:Array=Lake.RACES[selected_site-Lake.FIRST-Lake.PIERS.size()]
+			var start:Vector3=Lake.WEST.landing(row[1])
+			var end:Vector3=Lake.WEST.landing(row[2])
+			var first:int=world.west.nearest_index(Vector2(start.x,start.z))
+			var last:int=world.west.nearest_index(Vector2(end.x,end.z))
+			var route:=_overview_line(world.west.road.slice(first,last+1))
+			draw_polyline(route,Color("133632"),width+5.,true)
+			draw_polyline(route,Color("7be6c7"),width+1.6,true)
+			draw_circle(route[-1],8.,Color("fff2c9"),true,-1.,true)
+		if _s>.65 and region.has_point(Vector2(Lake.ORIGIN.x,Lake.ORIGIN.z)):
+			var walk:=PackedVector2Array()
+			for j in 129:walk.append(_m(Vector2(Lake.ORIGIN.x,Lake.ORIGIN.z)+Lake.ring(j/32.)))
+			draw_polyline(walk,Color("efd5a4"),2.,true)
 		if not large:
 			for stop in world.west.Sites.STOPS:
 				var p:=_m(Vector2(stop[2].x,stop[2].z))
@@ -446,11 +461,11 @@ func _draw() -> void:
 
 	# —— 玩家位置与视野方向 ——
 	if player != null and (not large or Rect2(Vector2.ZERO,size).has_point(_m(Vector2(player.position.x,player.position.z)))):
-		var pp: Vector3 = player.global_position
+		var pp: Vector3 = player.camera.global_position if player.camera.top_level else player.global_position
 		var p2 := _m(Vector2(pp.x, pp.z))
 		p2.x = clampf(p2.x, 4.0, size.x - 4.0)
 		p2.y = clampf(p2.y, 4.0, size.y - 4.0)
-		var yaw: float = player.rotation.y
+		var yaw: float = player.camera.global_rotation.y if player.camera.top_level else player.rotation.y
 		var f := Vector2(-sin(yaw), -cos(yaw))
 		if f.length_squared() < 0.01:
 			f = Vector2(0.0, -1.0)
@@ -828,6 +843,21 @@ func focus_site(index:int)->void:
 	var target:=14.6 if center.y> -2620. else 10.9
 	if data[index].get("group","") in ["室内","摄影","山水","足迹"]:target=24.
 	if data[index].get("group","")=="西山":target=6.8
+	if data[index].get("group","")=="山湖":
+		if data[index].category=="boat":
+			center=Vector2(Lake.ORIGIN.x,Lake.ORIGIN.z)
+			zoom=46.
+		else:
+			var trip:Array=Lake.RACES[index-Lake.FIRST-Lake.PIERS.size()]
+			var first:Vector3=Lake.WEST.landing(trip[1])
+			var last:Vector3=Lake.WEST.landing(trip[2])
+			center=Vector2(first.x+last.x,first.z+last.z)*.5
+			zoom=clampf(720./(_fit_scale()*first.distance_to(last)),2.93,18.)
+			if index==Lake.FIRST+7:
+				center=Vector2(-4810.,-1500.)
+				zoom=3.52
+		queue_redraw()
+		return
 	if index<13:target=22.
 	zoom=clampf(maxf(target,zoom),1.,MAX_ZOOM)
 	queue_redraw()

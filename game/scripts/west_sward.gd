@@ -1,6 +1,7 @@
 extends MultiMeshInstance3D
 var west
 var paint:=ShaderMaterial.new()
+var radius:=-1.
 var last:=Vector2i(500,500)
 func install(root)->void:
  west=root
@@ -26,9 +27,17 @@ func install(root)->void:
  var mm:=MultiMesh.new()
  mm.transform_format=MultiMesh.TRANSFORM_3D
  mm.mesh=g.commit()
- mm.instance_count=154*154
+ # Submit the inner disc first. Changing quality only adjusts the visible count.
+ var offsets:=PackedVector2Array()
+ for j in range(-77,78):
+  for i in range(-77,78):
+   var cell:=Vector2(i,j)*.391
+   if cell.length_squared()<30.5*30.5:offsets.append(cell)
+ var sorted:=Array(offsets)
+ sorted.sort_custom(func(a:Vector2,b:Vector2):return a.length_squared()<b.length_squared())
+ mm.instance_count=sorted.size()
  for i in mm.instance_count:
-  mm.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3((i%154-77)*.391,.0,(i/154-77)*.391)))
+  mm.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(sorted[i].x,0.,sorted[i].y)))
  multimesh=mm
  paint.shader=preload("res://shaders/west_sward.gdshader")
  paint.set_shader_parameter("grid",west.material.get_shader_parameter("grid"))
@@ -43,6 +52,15 @@ func _process(_dt:float)->void:
  var loc:=cam.global_position
  var p:=Vector2(loc.x,loc.z)
  var on:bool=west.AREA.grow(26.).has_point(p) and absf(loc.y-west.height(loc.x,loc.z))<34.
+ if on:
+  var guard=west.hub.main.window_guard
+  var target:float=guard.rules[guard._profile()+"GrassM"]
+  if radius!=target:
+   radius=target
+   paint.set_shader_parameter("reach",radius)
+   multimesh.visible_instance_count=mini(multimesh.instance_count,ceili(PI*pow((radius+.5)/.391,2)))
+  # Don't submit submerged tufts beneath open water.
+  on=((p+Vector2(5910.,2085.))/Vector2(159.,87.)).length()+radius/87.>.84
  if visible!=on:visible=on
  if not on:return
  var cell:=Vector2i((p/.391).round())

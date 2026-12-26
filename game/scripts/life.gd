@@ -41,6 +41,7 @@ var _atlas_hint:=false
 var hand
 var yard
 var ferry
+var lake=preload("res://scripts/lake_journey.gd").new()
 var lantern
 var lens
 var market=preload("res://scripts/neighbourhood.gd").new()
@@ -101,10 +102,11 @@ func install(m)->void:
 	preload("res://scripts/meadow_air.gd").install(self)
 	ferry=preload("res://scripts/punt.gd").install(self)
 	preload("res://scripts/migrants.gd").install(self)
-	preload("res://scripts/looking_glass.gd").install(self)
 	lens=preload("res://scripts/field_camera.gd").install(self)
 	guide_ids=stops.keys().slice(7)+stops.keys().slice(0,7)
 	market.prepare(self)
+	lake.install(self)
+	preload("res://scripts/looking_glass.gd").install(self)
 	await main.load_stage(88,"街区与行人")
 	await preload("res://scripts/city_district.gd").install(self)
 	print("[Life] stops ",stops.size()," activities ",actions.size()," roofs ",zones.size())
@@ -174,6 +176,7 @@ func sit(pos:Vector3,look:Vector3)->void:
 func stand()->void:
 	if not seated:return
 	if ferry and ferry.passage:ferry.abort()
+	if lake.skiff.passage:lake.skiff.abort()
 	if lens and lens.active:lens.release()
 	seated=false
 	if photograph:ears.clear_current()
@@ -186,6 +189,7 @@ func stand()->void:
 	_next=.1
 
 func reset()->void:
+	lake.cancel()
 	if decorating():yard.editor.stop()
 	if modal!="":close()
 	stand()
@@ -239,7 +243,7 @@ func interact()->bool:
 	return true
 
 func _process(delta:float)->void:
-	if busy_capture or decorating() or (lens and lens.active):return
+	if lake.skiff.passage or busy_capture or decorating() or (lens and lens.active):return
 	_cue_time=maxf(.0,_cue_time-delta)
 	if hint:hint.modulate.a=move_toward(hint.modulate.a,1. if _cue_time>.0 else .0,delta*3.)
 	if not main._input_ready and not main._shot_mode:return
@@ -285,6 +289,7 @@ func _process(delta:float)->void:
 	hint.show()
 
 func consume(event:InputEvent)->bool:
+	if lake.consume(event):return true
 	if lens and lens.consume(event):return true
 	if ferry and ferry.passage and ferry.read_key(event):
 		_cue_time=4.36

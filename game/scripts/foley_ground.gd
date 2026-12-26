@@ -120,6 +120,7 @@ func _west_surface(pos:Vector3,p:Vector2,n:Vector3)->int:
 	var road:float=world.west.trail(p)
 	var height:float=pos.y-world.west.height(p.x,p.y)
 	var dock:=p+Vector2(5910.,1980.)
+	if absf(pos.y-169.157)<.085 and absf(dock.x)<150. and absf(dock.y+105.)<82.:return BOARD
 	if dock.y< -4.97 and dock.y> -34.32 and absf(dock.x)<(2.4 if dock.y< -29.86 else 1.47):return BOARD
 	if absf(p.x+5540.)<9.23 and p.y> -1152.58 and p.y< -1140.1 and height>.87:return BOARD
 	if absf(p.x+2060.)<55.33 and absf(p.y+1040.)<20.23:return PAVING

@@ -106,6 +106,7 @@ func _preview(i:int)->void:
  elif i<80:h.main.preview_stop("roam",i-70)
  elif i<90:h.main.preview_stop("visit",i-80)
  elif i<98:h.main.preview_stop("wildlife",i-90)
+ elif i>=h.lake.Sites.FIRST:h.main.preview_stop("lake",i-h.lake.Sites.FIRST)
  else:h.main.preview_stop("shop",i-98)
 
 func chat(j:int)->void:
@@ -297,7 +298,7 @@ func bag(page:=0,msg:="")->void:
  tab=page
  _layout("京 北 行 记     /     日 常","随身行囊",false)
  var r:=_row()
- for j in 3:_btn(r,["背包","差事","账本"][j],bag.bind(j,""),j==page)
+ for j in 4:_btn(r,["背包","差事","账本","山湖"][j],bag.bind(j,""),j==page)
  if not msg.is_empty():_info(msg,GOLD,18,42.)
  if page==0:
   var g:=GridContainer.new()
@@ -327,6 +328,18 @@ func bag(page:=0,msg:="")->void:
   _info("采集地   /   同一处约三分半后可以再来",GOLD,17,30.)
   for site in [["林间夕照    ·    松果、野菊和林菇",70],["稻田小径    ·    山苹果和野菊",72],["石隙山泉    ·    松果和林菇",96]]:
    _btn(_row(),site[0],_preview.bind(site[1]))
+ elif page==3:
+  _info(h.lake.status(),GOLD,18,38.)
+  var row:=_row()
+  for i in h.lake.Sites.PIERS.size():
+   _btn(row,h.lake.Sites.NAMES[i],_preview.bind(h.lake.Sites.FIRST+i))
+  _line()
+  _info("个人纪录    /    点选路线查看起点",GOLD,18,38.)
+  for i in h.lake.Sites.TITLES.size():
+   var best:=int(a.data.lake_times.get(str(i),0))
+   var start:int=h.lake.Sites.FIRST+(0 if i<2 else i+3)
+   _btn(_row(),h.lake.Sites.TITLES[i]+"　　 "+(h.lake.duration(best) if best else "尚未完赛"),_preview.bind(start))
+  _info("南埠登船后，按 R 绕灯，Shift + R 环潭。骑行从起步开始计时。",MINT,16,42.)
  else:
   _info("初始 12 元　　 进账 %d 元　　 花费 %d 元"%[a.data.earned,a.data.spent],GOLD,18,35.)
   if a.data.journal.is_empty():_info("第一笔买卖之后，这里会留下记录。")

@@ -20,10 +20,14 @@ func load_slot(slot:String)->void:
  file=slot
  blocked=false
  data={"v":1,"coins":12,"earned":0,"spent":0,"inventory":[0,0,0,0,0,0,0],
+  "lake_lights":0,"lake_times":{},
   "bag":false,"flowers":false,"orders":[0,0,0],"talks":[0,0,0],"collected":{},"journal":[],
   "bake":0,"parcel":-1,"boost":0,"harvest":0,"bouquets":0,"arrived":false,"work_done":0}
  if not file.is_empty() and FileAccess.file_exists(file):
   var obj=JSON.parse_string(FileAccess.get_file_as_string(file))
+  if obj is Dictionary:
+   if not obj.has("lake_lights"):obj.lake_lights=0
+   if not obj.has("lake_times"):obj.lake_times={}
   if not _valid(obj):
    blocked=true
    last_ok=false
@@ -52,6 +56,9 @@ func _valid(obj:Variant)->bool:
   if data[key].size()!=obj[key].size():return false
   for a in obj[key]:
    if not _uint(a):return false
+ if obj.lake_lights>15 or (obj.lake_lights>=8 and obj.lake_lights!=15):return false
+ for key in obj.lake_times:
+  if key not in ["0","1","2","3","4"] or not _uint(obj.lake_times[key]) or obj.lake_times[key]<1:return false
  if obj.bake>2 or obj.parcel>1 or obj.coins!=12+obj.earned-obj.spent or obj.inventory[3]>1 or (obj.parcel<0 and obj.inventory[3]!=0):return false
  if obj.journal.size()>9 or obj.collected.size()>300:return false
  for j in obj.journal:
@@ -195,3 +202,21 @@ func tasks()->Array:
   if count_item(3)==0:jobs.append(["河岸驿站　·　拿柜台旁的邮包",100])
   else:jobs.append(["送邮包　·　找%s的%s签收"%[SHOPS[data.parcel],PEOPLE[data.parcel]],98+int(data.parcel)])
  return jobs
+
+func lake_light(station:int, reward:int)->String:
+ if station not in [1,2,3,4]:return _deny("请先巡查三处岸站")
+ var bit:=1<<(station-1)
+ if data.lake_lights & bit:return _deny("这盏灯已经亮了")
+ if station==4 and data.lake_lights!=7:return _deny("等三处岸站都亮了，再来点主灯")
+ data.lake_lights |= bit
+ if station==4:return _commit("湖心灯已亮　·　巡湖工钱 +%d 元"%reward,reward,"巡湖点灯")
+ return _commit(["水车转起来了","北汀钟响了","西风送来了铃声"][station-1])
+
+func race_result(id:int, ms:int, rules:Dictionary)->String:
+ var key:=str(id)
+ var best:=int(data.lake_times.get(key,0))
+ if best>0 and ms>=best:return _commit("抵达终点　·　距个人纪录 %.2f 秒"%((ms-best)*.001))
+ data.lake_times[key]=ms
+ var wage:int=rules.recordBonusYuan if best else (rules.shortRewardYuan if id in [0,2] else rules.longRewardYuan)
+ var reason:="刷新纪录" if best else "首次完赛"
+ return _commit("%s　+%d 元"%[reason,wage],wage,"山湖 · "+reason)

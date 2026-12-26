@@ -9,6 +9,11 @@ uniform float breeze=.75;
 uniform float shower=0.;
 uniform float autumn=0.;
 uniform vec4 ducks;
+uniform mat4 mirror_matrix;
+uniform float mirror_plane=168.42;
+uniform float mirror_gain=0.;
+uniform sampler2D mirror_map:source_color,filter_linear,repeat_disable;
+uniform float sluice=0.;
 uniform vec4 vessel;
 uniform vec4 oar_tips;
 uniform float scull_speed=0.;
@@ -72,6 +77,16 @@ void fragment(){
             slope+=cell*.24*shower*sin(length(cell)*96.-age*34.)*exp(-abs(length(cell)-age*.417)*19.)*(1.-age);
         }
     }
+    // Water kicked up by the moving buckets where the wheel breaks the surface.
+    vec2 wheel=p-vec2(130.73,-6.65);
+    float foam=0.;
+    if(sluice>.0 && dot(wheel,wheel)<18.){
+        float r=length(wheel*vec2(.94,1.23));
+        float pulse=sin(r*19.-t*9.5+wind.b*4.);
+        float froth=(1.-smoothstep(.5,3.75,r))*sluice;
+        slope+=.14*froth*pulse*wheel/max(.01,r);
+        foam=froth*smoothstep(.57,.87,wind.b+.09*pulse);
+    }
     vec3 up=normalize(vec3(slope.x,1.,slope.y));
     NORMAL=mat3(VIEW_MATRIX)*up;
     vec3 eye=normalize(mat3(INV_VIEW_MATRIX)*VIEW);
@@ -110,9 +125,33 @@ void fragment(){
     float sun=pow(max(.0,dot(ray,normalize(sun_dir))),317.);
     float dark=.76+.25*roll.b;
     vec3 pool=mix(vec3(.021,.084,.083),vec3(.072,.143,.096),smoothstep(.815,1.084,length(xz)))*dark;
+    // The narrow water band directly under a timber pier receives less skylight.
+    vec2 edge_dist=abs(p)-vec2(5.5,5.);
+    float contact=max(edge_dist.x,edge_dist.y);
+    edge_dist=abs(p-vec2(-9.,73.))-vec2(5.5,5.);
+    contact=min(contact,max(edge_dist.x,edge_dist.y));
+    edge_dist=abs(p-vec2(0.,-72.))-vec2(5.5,5.);
+    contact=min(contact,max(edge_dist.x,edge_dist.y));
+    vec2 sides=vec2(min(abs(p.x-134.),abs(p.x+138.)),abs(p.y))-vec2(5.,5.5);
+    contact=min(contact,max(sides.x,sides.y));
+    float occlusion=mix(.38,1.,smoothstep(-.45,1.39,contact));
     float strength=.293+.582*fresnel;
-    ALBEDO=mix(pool,reflection,strength);
+    ALBEDO=mix(pool,reflection,strength)*occlusion;
     ROUGHNESS=.098+.142*shower;
     SPECULAR=.396;
     EMISSION=sky*(1.-max(shore,distant))*(.076+.135*fresnel)+sun_glint*sun*.43;
+    if(mirror_gain>.001){
+        vec4 clip=mirror_matrix*vec4(world_p.x,mirror_plane,world_p.y,1.);
+        vec2 proj=.5+clip.xy*vec2(.5,-.5)/max(clip.w,.001);
+        float shift=(mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y)).x;
+        proj+=vec2(shift,-dot(eye.xz,slope))*(.48-.29*fresnel);
+        vec2 bounds=smoothstep(vec2(0.),vec2(.034),min(proj,1.-proj));
+        vec4 bounce=texture(mirror_map,proj);
+        float weight=bounce.a*bounds.x*bounds.y*mirror_gain;
+        float reflectance=(.31+.56*fresnel)*weight;
+        ALBEDO*=1.-reflectance;
+        EMISSION=EMISSION*(1.-weight)+bounce.rgb*vec3(.71,.82,.87)*reflectance;
+        SPECULAR*=1.-.87*weight;
+    }
+    ALBEDO=mix(ALBEDO,vec3(.55,.62,.58),foam);
 }

@@ -12,15 +12,16 @@ const TIPS:=["E 服务台接单　·　左侧上楼　·　右侧下楼","E 试�
 
 static func install(h)->void:
  var shoppers=preload("res://scripts/city_people.gd").install(h)
+ # All scheduled walks are installed before their door sensors and shop meshes.
+ _gallery(shoppers)
+ _market(shoppers)
+ _arcade(shoppers)
  await h.main.load_stage(90,"中关村 · 栖光里")
  preload("res://scripts/city_gallery.gd").install(h)
- _gallery(shoppers)
  await h.main.load_stage(92,"山前商业街 · 杏溪里")
  preload("res://scripts/city_market.gd").install(h)
- _market(shoppers)
  await h.main.load_stage(95,"西北旺 · 晴川汇")
  preload("res://scripts/city_arcade.gd").install(h)
- _arcade(shoppers)
  _clear_steps(h)
  await h.main.load_stage(98,"西二旗与北清路")
  preload("res://scripts/city_frontage.gd").install(h)

@@ -49,9 +49,17 @@ $engine = (Get-Command godot -CommandType Application).Source
 
 ## 验证
 
-切到 game 目录后，使用 Godot 的控制台程序运行下面的命令。每项都把临时记录和截图留在 dist/checks 下。
+在仓库根目录运行下面的脚本，直接测试已导出的 Windows 游戏。它会依次检查地图、三座商场的通行和交易、西山道与北岭的往返。每项都要求功能检查通过且游戏进程正常退出。测试以无图形窗口模式运行，不能验证屏幕画面。默认程序路径为 `dist/HaidianField.exe`。使用已下载的试玩版时，加上 `-Executable` 和实际路径。
 
 ```powershell
+.\tools\test-game.ps1
+.\tools\test-game.ps1 -Executable .\NorthHaidian\HaidianField.exe -Cases Stores
+```
+
+若要从源码测试，在仓库根目录使用下列命令。每项都把临时记录和截图留在 dist/checks 下。
+
+```powershell
+$engine = (Get-Command godot -CommandType Application).Source
 Set-Location .\game
 & $engine --headless --fixed-fps 60 -- --shots=../dist/checks/west --west-test
 & $engine --headless --fixed-fps 60 -- --shots=../dist/checks/map --map-test

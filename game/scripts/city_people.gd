@@ -131,7 +131,12 @@ static func lane(h,points:PackedVector3Array,count:int,half_width:=.69)->void:
     var district=install(h)
     district.add_route(points,count,half_width)
 
+# Keep dynamic pedestrians together, away from the already crowded baked prop root.
+var residents:=Node3D.new()
+var sequence:=0
 func _populate()->void:
+    residents.name="Residents"
+    add_child(residents)
     var begin:=Time.get_ticks_msec()
     rng.seed=640615
     _contact_shadows()
@@ -294,7 +299,9 @@ func _make(pos:Vector3,yaw:float,face:int,shop:bool)->MeshInstance3D:
     actor.extra_cull_margin=.666
     actor.visibility_range_end=76. if shop else 68.
     actor.visibility_range_end_margin=4.
-    crowd.props_root.add_child(actor)
+    sequence+=1
+    actor.name="Resident"+str(sequence)
+    residents.add_child(actor)
     return actor
 
 func stationary(pos:Vector3,rotation_y:float,model_index:int,shop_staff:=true,
@@ -336,7 +343,6 @@ func _walk(points:PackedVector3Array,count:int,half_width:float,forced_face:int)
             var at:=clampf(start+j*.131,.01,line.total-.01)
             var pos:=line.sample(at)
             var actor:=_make(pos,.0,face,false)
-            actor.name="Shopper"
             var track:={"node":actor,"mobile":true,"city_trip":line,"heading":Vector2.RIGHT,
                 "a":Vector2(points[0].x,points[0].z),"length":line.total,"dist":at,
                 "dir":direction,"speed":rate,"phase":rng.randf(),"stride":People.STRIDE*actor.scale.y,
@@ -863,3 +869,19 @@ func _process(dt:float)->void:
     shade_count=0
     for track in active:_gesture(track,eye,minf(.092,dt))
     if shade_count!=shade.visible_instance_count:shade.visible_instance_count=shade_count
+
+
+func _exit_tree()->void:
+    # Walkers also belong to the city scheduler. Drop look and route records
+    # before releasing the mesh and garment resources they refer to.
+    set_process(false)
+    for track:Dictionary in catalog:
+        track.erase("city_look")
+        track.erase("city_trip")
+        track.erase("west_hike")
+    active.clear()
+    pending.clear()
+    catalog.clear()
+    styles.clear()
+    library=null
+    shade=null

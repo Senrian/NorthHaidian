@@ -1,30 +1,48 @@
-# 京北行记 · 海淀北部漫游
-
-**西山篇工程源码已公开。** [打开游戏工程](game/)　·　[程序入口](game/scripts/main.gd)　·　[构建与资源还原](docs/build.md)　·　[地形工具](tools/)　·　[素材与许可](docs/credits/)
-
-使用 Godot 4.8 Forward+。本分支加入西山道、北岭步道和三处原创商业空间。山中与城区共增加 15 个可到访地点，全图共 116 处。街区加入沿街餐饮、橱窗、分时人流和商店工作。
-
-大体积场景、模型和离线地图会通过 v1.1.0 的 Release 独立分发。Windows 导出包正在排查退出时的资源清理问题，下面保留 v1.0.0 的试玩入口。
-
----
-
 <div align="center">
 
-# 海淀北部漫游 · 湖畔小院
+# 海淀北部漫游 · 西山篇
 
-**清晨在百望山等鹿，午后给花房打工，天黑前划船回家。**
+**从青石涧一路骑到望北垭，入夜后回杏溪里吃张热饼。**
 
-北京西北　 /　单人自由探索　 /　Windows x64　 /　简体中文
+Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 
-[下载 Windows 高清生活版](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-v1.0.0-Windows-x64.zip)　 ·　[看 44 秒短片《京北一日》](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/A-Day-in-North-Haidian.mp4)　 ·　[下载离线影集](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-Fieldbook.zip)
+[下载 Windows 试玩包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-Windows-x64.zip)　 ·　[更新与校验](https://github.com/Senrian/NorthHaidian/releases/tag/v1.1.0)　 ·　[查看源代码](game/)　 ·　[还原资源并构建](docs/build.md)
 
-[![从林间晨光到湖畔火塘，游戏内镜头节选](media/day.webp)](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/A-Day-in-North-Haidian.mp4)
-
-*游戏场景录制节选。完整版带立体声，推荐戴耳机听。*
+[![青石涧 · 踏过石滩，走近两级瀑布](media/west-brook.jpg)](media/west-brook.jpg)
 
 </div>
 
-兜里只有 12 元，离天黑还有半天。去沙河替老陈送一件邮包，还是沿着林间小路捡几颗松果？攒够 88 元，就能把小周花房的那对木花架搬回家。也可以什么活儿都不接，坐在茶舍听一场雨。
+**第一次游玩**　完整解压 Windows 试玩包，双击 `HaidianField.exe`。从西山地图选一个地点，点右侧的「前往这里」。游戏会沿用湖畔小院版的本机存档。随包的「西山影集.html」可以离线翻看 30 张游戏内截图。
+
+**第一次打开源码**　主场景是 [main.tscn](game/main.tscn)，入口脚本是 [main.gd](game/scripts/main.gd)。[资源包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-assets.zip) 单独发布，在仓库根目录运行 `.\tools\restore-assets.ps1` 核对并还原资源，再用 Godot 4.8 打开 [game/project.godot](game/project.godot)。[构建说明](docs/build.md) 包含手动安装和测试命令。直接玩 Windows 版只需下载试玩包。
+
+## 先走一段山路
+
+按 **M** 打开地图，搜索「杏花坞」。在门内的小院试试石磨和水井，出门沿西山道穿过白桦林，在芦雪潭的木栈桥看鸟，最后去望北垭看群山。西山道全长约 9.9 游戏公里。也可以从「北岭登山口」沿林中步道上山，经过松针营地，走到鹰背岭的瞭望台，转动望远镜找山鹰。
+
+| 白桦坡 | 芦雪潭 |
+| --- | --- |
+| [![白桦林中的道路](media/west-birch.jpg)](media/west-birch.jpg) | [![走向湖边的栈桥](media/west-lake.jpg)](media/west-lake.jpg) |
+| **望北垭** | **鹰背岭** |
+| [![垭口旁的小憩处](media/west-pass.jpg)](media/west-pass.jpg) | [![瞭望台上的望远镜](media/west-ridge.jpg)](media/west-ridge.jpg) |
+
+**WASD** 步行，**Insert** 上下电动车。站到路面按 **Enter** 沿路自动前行，**Shift + Enter** 返程，按 **WASD** 随时接管。靠近有提示的物件按 **E** 互动。**Ctrl + Q** 退出。[完整操作说明](docs/controls.txt)
+
+## 逛街，顺便挣杯茶钱
+
+- **晴川汇**　从后厂村路穿过自动门，到服务台接一笔送件单。拿到摄影店的包裹，交回服务台能赚 16 元。左边的扶梯通往二楼西山影展。
+- **栖光里**　从中关村高架旁进中庭，到书店翻书、在柜台试镜或等一杯咖啡。沿台阶上楼可以俯瞰银杏形的吊饰。
+- **杏溪里**　穿过砖拱看看八间铺子，去陶器店拉坯，给自己买张热饼。沿着连廊走到山路口。西二旗、北清路和软件园等地还更新了 20 家沿街店面。
+
+| 晴川汇广场 | 二楼影展 |
+| --- | --- |
+| [![晴川汇外立面](media/west-square.jpg)](media/west-square.jpg) | [![实机摄影展](media/west-exhibit.jpg)](media/west-exhibit.jpg) |
+| **栖光里中庭** | **杏溪里** |
+| [![栖光里中庭](media/west-atrium.jpg)](media/west-atrium.jpg) | [![山前商业街](media/west-market.jpg)](media/west-market.jpg) |
+| **小满山茶** | **街边花店** |
+| [![柜台热茶](media/west-tea.jpg)](media/west-tea.jpg) | [![街上的花店](media/west-florist.jpg)](media/west-florist.jpg) |
+
+地图有 **116 个固定地点**，含本次增加的 12 个山中地点和 3 处购物空间。行人沿用五种人物模型，服装、随身物品和动作有变化。人多时偶尔重叠。山路与三处商场是创作场景。[街区资料和素材来源](docs/credits/西山篇与街区.md)
 
 ## 在京北住下来
 
@@ -48,17 +66,9 @@
 
 以上是游戏内截图，含自由机位。点开可看 1600 × 900 原图。[离线影集](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-Fieldbook.zip) 收录 **47 张原图** 和带环境声的短片。完整解压后打开「湖畔小院.html」，点「查地点」搜「鹿」「划船」「做饭」，可以查到对应的地图位置。
 
-## 第一次怎么玩
+[观看《京北一日》短片](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/A-Day-in-North-Haidian.mp4)
 
-在 [Releases](https://github.com/Senrian/NorthHaidian/releases) 下载 **NorthHaidian-v1.0.0-Windows-x64.zip**。完整解压后双击 `HaidianField.exe`，第一次载入地图与材质需要等一会儿。游戏离线运行，存档留在本机。游戏可执行文件在 Releases 的 Windows 压缩包中，上方链接可查看新版工程源码。
-
-开场的「京北行记」有五条串起来读的游线。从行记选一篇，或按 **M** 直接开地图。点击图标查看照片和地点介绍，点右侧 **前往这里** 才会移动。101 个地点可以慢慢收集足迹。
-
-| 京北行记 · 林间夕照 | 交互地图 · 摄影点 |
-| --- | --- |
-| [![翻开行记，看下一段山路](media/journal.png)](media/journal.png) | [![百望山地形与鹿群观察点](media/map.png)](media/map.png) |
-
-*高清版界面单独渲染预览，点击图片看原尺寸文字。*
+## 在地图上找地方
 
 | 想去哪儿 | 按 M 搜索 | 到了以后 |
 | --- | --- | --- |
@@ -88,6 +98,6 @@
 - 作品仍在打磨。部分建筑只做外观，远处植物会切换简化模型。动物、院落和季节性小溪是创作布景。地图经过压缩，请勿用作实地导航。
 - 短片与原版影集拍自本项目早期试玩版，未展示新增摊主和交易。短片使用脚本相机按固定时间步离线录制，实际帧率因设备和场景而异。
 
-**North Haidian · Lakeside Courtyard** is a first-person, offline exploration game inspired by northwestern Beijing. Follow a forest trail, row through the reeds, or ride an electric bike from Shahe towards Yanqing. Windows x64, simplified Chinese.
+**North Haidian · Western Hills** is a first-person, offline exploration game inspired by northwestern Beijing. Follow a forest trail, row through the reeds, or ride an electric bike from Shahe towards Yanqing. Windows x64, simplified Chinese.
 
-地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[衍生地图数据与格式说明](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-map-data.zip)按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。Contains modified Copernicus Sentinel data 2025. 使用了 Poly Haven 与 Mint 的 CC0 素材，字体为 Noto Sans SC 和 Noto Serif SC。详细来源与许可随试玩包附上。
+地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[衍生地图数据与格式说明](https://github.com/Senrian/NorthHaidian/releases/download/v1.0.0/NorthHaidian-map-data.zip)按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。Contains modified Copernicus Sentinel data 2025. 使用了 Poly Haven 与 Mint 的 CC0 素材，字体为 Noto Sans SC 和 Noto Serif SC。[来源与许可](docs/credits/) 随试玩包附上。

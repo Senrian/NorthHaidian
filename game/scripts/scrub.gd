@@ -68,9 +68,6 @@ static func install(world:CampusWorld,player:PlayerController)->Node3D:
 			if x*x+z*z<=11:layer._order.append(Vector2i(x,z))
 	layer._order.sort_custom(func(a:Vector2i,b:Vector2i):return a.length_squared()<b.length_squared())
 	layer._edge_samples()
-	layer._loading=Thread.new()
-	layer._loading.start(_read_cover,Thread.PRIORITY_LOW)
-	for source in SURVEY:ResourceLoader.load_threaded_request("res://assets/detail/"+source+".glb","PackedScene")
 	world.add_child(layer)
 	return layer
 
@@ -79,8 +76,18 @@ static func _read_cover()->Image:
 	if im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/landcover.bin"))==OK:return im
 	return null
 
+var _requested:Dictionary={}
+func _request_survey()->void:
+	_loading=Thread.new()
+	if _loading.start(_read_cover,Thread.PRIORITY_LOW)!=OK:_cover=_read_cover()
+	for source in SURVEY:
+		var path:="res://assets/detail/"+str(source)+".glb"
+		if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:_requested[path]=true
+
 func _exit_tree()->void:
 	if _loading and _loading.is_started():_loading.wait_to_finish()
+	for path in _requested:ResourceLoader.load_threaded_get(path)
+	_requested.clear()
 
 func _edge_samples()->void:
 	var road:PackedVector2Array=_north.road
@@ -117,9 +124,10 @@ func _process(_delta:float)->void:
 			_cell=Vector2i(900,900)
 		return
 	if not _setup:
+		if not _loading:_request_survey()
 		if _loading.is_alive():return
-		for source in SURVEY:
-			if ResourceLoader.load_threaded_get_status("res://assets/detail/"+source+".glb")==ResourceLoader.THREAD_LOAD_IN_PROGRESS:return
+		for path in _requested:
+			if ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:return
 		if _loading.is_started():_cover=_loading.wait_to_finish()
 		_prepare()
 		_setup=true
@@ -154,7 +162,9 @@ func _prepare()->void:
 		_forms.append([mesh,1.,Vector3.ZERO])
 	# Reuse the project's survey meshes for fern, moss and flowers.
 	for name in SURVEY:
-		var scene:PackedScene=ResourceLoader.load_threaded_get("res://assets/detail/"+name+".glb")
+		var path:="res://assets/detail/"+str(name)+".glb"
+		var scene:PackedScene=ResourceLoader.load_threaded_get(path) if _requested.has(path) else load(path)
+		_requested.erase(path)
 		var src:=scene.instantiate()
 		var nodes:=src.find_children("*","MeshInstance3D",true,false)
 		if src is MeshInstance3D:nodes.append(src)

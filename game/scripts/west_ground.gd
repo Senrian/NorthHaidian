@@ -289,3 +289,10 @@ func _process(dt:float)->void:
    material.set_shader_parameter("wet",1. if season==2 else .0)
    leaves.set_shader_parameter("season",1. if season==1 else .0)
  for j in mini(16,pending.size()):_cards(pending.pop_back())
+
+
+func _exit_tree()->void:
+ if grove:grove.close()
+ if land_file:land_file.close()
+ grove=null
+ land_file=null

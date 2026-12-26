@@ -1,0 +1,99 @@
+海淀北部漫游  /  湖畔小院
+本版内容与制作资料
+
+地图根据公开资料与参考影像作了简化、压缩与重新布局。百望山沿路的山泉、鹿和松鼠出没的位置、渡船航道、湖心岛、湖岸小院及室内陈设均经过创作。其出现位置、季节和行为不代表当地实况。请勿将游戏地图当作出行、登山或观鸟指引。
+城市、校园、北线原有场景和地图资料见《沿用场景与地图》。本版独立设计，未使用其他商业游戏的程序、音乐、场景和角色。
+
+场景参考
+北京日报 · 百望山林景    https://news.bjd.com.cn/2022/11/10/10216910.shtml
+京郊民宿及院落参考影像    https://www.sohu.com/a/484138722_121123736
+只作色调、环境与陈设参考，未将这些报道中的照片作为游戏内贴图。
+
+采集素材及模型
+本版使用了 Poly Haven 的植物、石面、建材、农具、院落家具、炊具与食材等资产。部分已重制材质、调整大小、合并批次或分离细节。
+许可说明    https://polyhaven.com/license    CC0
+https://polyhaven.com/a/bamboo_wall_03
+https://polyhaven.com/a/bark_brown_02
+https://polyhaven.com/a/brass_pan_01
+https://polyhaven.com/a/brick_pavement_03
+https://polyhaven.com/a/brown_mud_leaves_01
+https://polyhaven.com/a/chinese_cabinet
+https://polyhaven.com/a/chinese_chandelier
+https://polyhaven.com/a/chinese_commode
+https://polyhaven.com/a/chinese_screen_panels
+https://polyhaven.com/a/chinese_sofa
+https://polyhaven.com/a/dandelion_01
+https://polyhaven.com/a/dark_brick_wall
+https://polyhaven.com/a/dead_tree_trunk_02
+https://polyhaven.com/a/dry_branches_medium_01
+https://polyhaven.com/a/fabric_pattern_07
+https://polyhaven.com/a/flower_scattered_dirt
+https://polyhaven.com/a/folding_wooden_stool
+https://polyhaven.com/a/food_apple_01
+https://polyhaven.com/a/food_ginger_01
+https://polyhaven.com/a/food_pears_asian_01
+https://polyhaven.com/a/food_pomegranate_01
+https://polyhaven.com/a/garden_gloves_01
+https://polyhaven.com/a/garden_sprinkler_01
+https://polyhaven.com/a/grass_bermuda_01
+https://polyhaven.com/a/grass_path_3
+https://polyhaven.com/a/gravel_floor_02
+https://polyhaven.com/a/grey_stone_path
+https://polyhaven.com/a/mantel_clock_01
+https://polyhaven.com/a/nettle_plant
+https://polyhaven.com/a/outdoor_table_chair_set_01
+https://polyhaven.com/a/painted_wooden_bench
+https://polyhaven.com/a/periwinkle_plant
+https://polyhaven.com/a/pine_roots
+https://polyhaven.com/a/planter_box_02
+https://polyhaven.com/a/pot_enamel_01
+https://polyhaven.com/a/quatrefoil_jacquard_fabric
+https://polyhaven.com/a/random_bricks_thick
+https://polyhaven.com/a/rock_09
+https://polyhaven.com/a/rock_moss_set_01
+https://polyhaven.com/a/shrub_01
+https://polyhaven.com/a/shrub_02
+https://polyhaven.com/a/shrub_03
+https://polyhaven.com/a/slate_floor_03
+https://polyhaven.com/a/stone_fire_pit
+https://polyhaven.com/a/sweet_potato
+https://polyhaven.com/a/throw_pillows_01
+https://polyhaven.com/a/tree_stump_02
+https://polyhaven.com/a/watering_can_metal_01
+https://polyhaven.com/a/weathered_planks
+https://polyhaven.com/a/wicker_basket_01
+https://polyhaven.com/a/wicker_basket_02
+https://polyhaven.com/a/wooden_axe_02
+https://polyhaven.com/a/wooden_barrels_01
+https://polyhaven.com/a/wooden_bowl_01
+https://polyhaven.com/a/wooden_broom
+https://polyhaven.com/a/wooden_bucket_02
+https://polyhaven.com/a/wooden_crate_02
+https://polyhaven.com/a/wooden_cutting_board
+https://polyhaven.com/a/wooden_hammer_01
+https://polyhaven.com/a/wooden_ladder_02
+https://polyhaven.com/a/wooden_lantern_01
+https://polyhaven.com/a/wooden_picnic_table
+https://polyhaven.com/a/wooden_spoon
+https://polyhaven.com/a/yellow_onion
+
+渲染与声音
+远近树冠、草丛、山泉、溪边芦苇、落叶、湖面倒影和桨下涟漪由场景脚本、离线网格与着色器共同生成。北屋对联「松风吹解带，山月照弹琴」出自王维《酬张少府》。新加的桨手、林鹿、松鼠和飞鸟使用建模与程序动画。雁鸣、湖畔蛙声和划桨水声使用生成音效，经分段、裁剪、混音及空间化处理。山泉与脚步分开触发，室内按房间混响，夜间和天气会改变环境声音。
+试玩影集和菜单均使用游戏渲染画面，部分展示机位通过自由相机构图和时间控制拍摄。部分室内画面展示了建造、点灯或作画后的状态。山顶照相馆墙上的初始风景照片来自本项目先前的北线场景。
+
+技术参考
+Godot Engine 4.8  /  Forward+
+https://docs.godotengine.org/en/stable/classes/class_logger.html
+https://docs.godotengine.org/en/stable/classes/class_os.html
+https://godotengine.org/license/
+字体与沿用模型的许可文件均在本文件夹内。
+
+短片与影集
+《京北一日》以本版 Godot 工程的山林、湖岸、小院和原场景声音制作，使用脚本控制相机位置、时刻和行程。Godot 影片模式按 30 帧每秒离线录制 1440 × 810 画面，剪出 11 个镜头，音轨经过交叉淡化、调音和峰值限制。片中时间与地点有剪辑。短片帧率不代表实际游玩性能。
+https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html
+影集中的 47 张 1600 × 900 PNG 是游戏截帧。林间动物、溪流和小院有创作布景。稻田与风灯使用最后一轮调整的画面，其他画面拍摄于这两项调整之前。
+
+高清版新增内容
+高清地图采用 Godot Canvas Items 缩放，中文界面和三维画面分开渲染。三维文字采用分级采样与各向异性过滤。地形、景点位置及游戏画面均来自本项目。小铺、花房、驿站、人物性格、交易和委托属于虚构玩法。新增摊主与路人的基础人物来自 Mint，衣物、配饰、表情、骑行动画和摊位由本项目制作。商店价格为游戏虚构。
+https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
+https://docs.godotengine.org/en/stable/classes/class_viewport.html

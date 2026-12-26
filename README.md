@@ -1,3 +1,13 @@
+# 京北行记 · 海淀北部漫游
+
+**西山篇工程源码已公开。** [打开游戏工程](game/)　·　[程序入口](game/scripts/main.gd)　·　[构建与资源还原](docs/build.md)　·　[地形工具](tools/)　·　[素材与许可](docs/credits/)
+
+使用 Godot 4.8 Forward+。本分支加入西山道、北岭步道和三处原创商业空间。山中与城区共增加 15 个可到访地点，全图共 116 处。街区加入沿街餐饮、橱窗、分时人流和商店工作。
+
+大体积场景、模型和离线地图会通过 v1.1.0 的 Release 独立分发。Windows 导出包正在排查退出时的资源清理问题，下面保留 v1.0.0 的试玩入口。
+
+---
+
 <div align="center">
 
 # 海淀北部漫游 · 湖畔小院
@@ -40,7 +50,7 @@
 
 ## 第一次怎么玩
 
-在 [Releases](https://github.com/Senrian/NorthHaidian/releases) 下载 **NorthHaidian-v1.0.0-Windows-x64.zip**。完整解压后双击 `HaidianField.exe`，第一次载入地图与材质需要等一会儿。游戏离线运行，存档留在本机。游戏可执行文件在 Releases 的 Windows 压缩包中，仓库主页存放宣传素材和游玩说明。
+在 [Releases](https://github.com/Senrian/NorthHaidian/releases) 下载 **NorthHaidian-v1.0.0-Windows-x64.zip**。完整解压后双击 `HaidianField.exe`，第一次载入地图与材质需要等一会儿。游戏离线运行，存档留在本机。游戏可执行文件在 Releases 的 Windows 压缩包中，上方链接可查看新版工程源码。
 
 开场的「京北行记」有五条串起来读的游线。从行记选一篇，或按 **M** 直接开地图。点击图标查看照片和地点介绍，点右侧 **前往这里** 才会移动。101 个地点可以慢慢收集足迹。
 

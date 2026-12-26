@@ -1,0 +1,15 @@
+People supplied by Mint, CC0 1.0
+https://mint.gg/free-3d-everyday-people-models
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source models
+https://mint.gg/free-3d-models/download/asian-man.glb
+https://mint.gg/free-3d-models/download/asian-woman.glb
+https://mint.gg/free-3d-models/download/chinese-woman-in-casual-clothes.glb
+https://mint.gg/free-3d-models/download/realistic-young-man.glb
+https://mint.gg/free-3d-models/download/realistic-young-woman.glb
+
+Adaptations
+The origin sits at ground level. For the three mobile models, the ankle, knee
+and hip axes are aligned in the rest pose. Vertex color channels encode arm,
+leg and upper torso weights for the procedural walking and breathing shader.

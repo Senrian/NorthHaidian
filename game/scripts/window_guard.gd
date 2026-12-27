@@ -174,12 +174,14 @@ func _scene_scale()->void:
 	var target:float=rules[_profile()+"HeightPx"]/9.
 	var factor:=clampf(target/maxf(used,1.),.375,1.)
 	if absf(factor-1.)<.002:factor=1.
-	var algorithm:=Viewport.SCALING_3D_MODE_FSR if factor<.999 else Viewport.SCALING_3D_MODE_BILINEAR
+	# Mobile has no FSR1 pass. A window resize must also keep its FXAA enabled.
+	var advanced:=RenderingServer.get_current_rendering_method()=="forward_plus"
+	var algorithm:=Viewport.SCALING_3D_MODE_FSR if advanced and factor<.999 else Viewport.SCALING_3D_MODE_BILINEAR
 	if w.scaling_3d_mode!=algorithm:w.scaling_3d_mode=algorithm
 	if not is_equal_approx(w.scaling_3d_scale,factor):w.scaling_3d_scale=factor
-	w.fsr_sharpness=.33
+	if algorithm==Viewport.SCALING_3D_MODE_FSR:w.fsr_sharpness=.33
 	w.texture_mipmap_bias=-.16 if not compact else .0
-	w.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if compact else Viewport.SCREEN_SPACE_AA_DISABLED
+	w.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if compact or not advanced else Viewport.SCREEN_SPACE_AA_DISABLED
 	print("[Display] window ",w.size," canvas ",w.content_scale_size," scene ",snappedf(factor,.001)," balanced ",balanced," compact ",compact)
 
 func _swap_quality()->void:

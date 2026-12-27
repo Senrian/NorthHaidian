@@ -2,3 +2,4 @@ cce12151222bc761d3a1f988567c53c7ac3585f670013e74653d6659d2d1ba81  NorthHaidian-v
 0ae2d1940cd4b92c0630de7213098b85f04d8a536645ca6e863179afc6ee35a4  NorthHaidian-v1.1.0-assets.zip
 a94ba4e63d911a495e9c5cc6d1e38f8092fe1a932cfb1efb0026a180e996b43e  NorthHaidian-v1.2.0-Windows-x64.zip
 78e5e2c05fd6d5be4b3dd4426f2d963977bc8c60517aed30a2fc7367d4760848  NorthHaidian-v1.2.0-macOS-Universal.zip
+77cb0a91c3cc97db93fd280dc84c295ec088260c81243067cfba4e0f7a661020  CityJournal-v1.3.0-Windows-x64.zip

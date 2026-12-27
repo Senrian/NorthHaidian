@@ -1,6 +1,6 @@
-# 构建园林与山谷
+# 构建都市漫记
 
-本次发布使用 Godot 4.8 stable。主场景是 [game/main.tscn](../game/main.tscn)。运行时无需 GitHub 登录和网络连接。安装包与附带说明可从 [Releases](https://github.com/Senrian/NorthHaidian/releases) 获取。
+本次发布使用 Godot 4.8 stable。北京与重庆各有一份主场景。Windows 启动器负责选择城市和参数，进入游戏后自动退出。运行时无需 GitHub 登录和网络连接。安装包与附带说明可从 [Releases](https://github.com/Senrian/NorthHaidian/releases) 获取。
 
 ## 获取工程
 
@@ -19,12 +19,35 @@
 
 3. 对照目录结构，确认 `game/assets/streets.scn`、`game/assets/west_land.bin` 与 `game/assets/scenery/115.bin` 都存在。资源包的 SHA-256 为 `0ae2d1940cd4b92c0630de7213098b85f04d8a536645ca6e863179afc6ee35a4`。
 4. 在 Godot 项目管理器导入 [game/project.godot](../game/project.godot)，等首次导入模型和贴图结束。按 F5 运行。Godot 会自行创建 .godot 缓存。完整导入耗用的磁盘空间和内存高于试玩包。
-5. 引擎保留“海淀北部漫游 · 湖畔小院”的应用目录名以兼容原存档，窗口标题会显示园林与山谷和版本号。
+5. 北京篇保留「海淀北部漫游 · 湖畔小院」的存档目录，窗口显示「都市漫记 · 北京海淀」和版本号。重庆篇的目录独立，两个工程都可单独运行。
+
+## 双城版 Windows 快速构建
+
+在仓库根目录运行。先把上文的资源包还原到 game/assets，再准备 Godot 4.8 stable 和同版本的 Windows x64 导出模板。PowerShell 5.1 或更新版和 Windows 的 .NET Framework 4.x 编译器可构建城市选择程序。Python 3.10 或更新版用于生成手册。
+
+```powershell
+$env:GODOT4 = 'D:\Godot\Godot_v4.8-stable_win64.exe'
+.\game\重建.ps1 -Engine $env:GODOT4 -UseBakedScene
+.\cities\chongqing\tools\restore-shared.ps1
+.\cities\chongqing\tools\build.ps1 -Engine $env:GODOT4 -Verify
+.\launcher\build.ps1
+New-Item -ItemType Directory -Path '.\dist\都市漫记\北京海淀','.\dist\都市漫记\重庆' -Force
+Copy-Item .\dist\HaidianField.exe '.\dist\都市漫记\北京海淀\'
+Copy-Item .\cities\chongqing\dist\Chongqing.exe '.\dist\都市漫记\重庆\'
+python .\cities\chongqing\tools\guide.py '.\dist\都市漫记\重庆'
+```
+
+北京篇的手册需要先拍摄实际帧，见下文「生成离线漫游手册」。两个城市的手册均命名为「漫游手册.html」。分发时附上 docs/credits、地图数据说明和重庆项目内的许可文件。快捷方式含本地绝对路径，仅在安装目录运行 tools/make-routes.ps1 生成。正式 ZIP 不含快捷方式或存档。
+
+重庆工程复用已校验的 112 份原素材。用 [restore-shared.ps1](../cities/chongqing/tools/restore-shared.ps1) 还原第二份工程所需的文件，无需再次下载。源文件和目标文件名、散列在 [shared.csv](../cities/chongqing/tools/shared.csv)。新图集、手记照片、四段 Ogg 音频和着色器随源码入库。
 
 ## 程序入口
 
 | 路径 | 用途 |
 | --- | --- |
+| [launcher/Journal.cs](../launcher/Journal.cs) | Windows 城市选择、地点快捷方式与画质参数 |
+| [cities/chongqing/game/scripts/main.gd](../cities/chongqing/game/scripts/main.gd) | 重庆城市场景、步行、交通、窗口与交互 |
+| [cities/chongqing/game/scripts/hud.gd](../cities/chongqing/game/scripts/hud.gd) | 重庆地图、手记和暂停菜单 |
 | [game/scripts/main.gd](../game/scripts/main.gd) | 载入场景、绑定输入、地图预览和确认前往 |
 | [game/scripts/life.gd](../game/scripts/life.gd) | 互动、室内、音效、街区接入 |
 | [game/scripts/west_ground.gd](../game/scripts/west_ground.gd) | 地形块、碰撞、树林和西山各景点 |
@@ -40,7 +63,7 @@
 
 [山谷地图](../game/scripts/ne_sites.gd)与[园林地图](../game/scripts/palace_sites.gd)追加目的地，原 124 个 ID 沿用。园林在旧街景加载后由 [garden_restore](../game/scripts/garden_restore.gd) 清理旧碰撞和重复建筑，再由 [palace_district](../game/scripts/palace_district.gd) 加载新场景。钓鱼纪录单独写入本机的 angling-v1.json，测试模式只在内存中记录。
 
-## 导出 macOS 通用版
+## 导出北京篇 macOS 通用版
 
 在 Mac 上安装 Godot 4.8 stable 和同版本官方 macOS 导出模板。在仓库根目录运行下列命令，脚本会在缺少资源目录时下载并核对共用的 v1.1.0 资源包。已有压缩包时，可通过环境变量 `ASSETS` 指向它。
 
@@ -75,7 +98,7 @@ $engine = (Get-Command godot -CommandType Application).Source
 
 ```powershell
 .\tools\test-game.ps1
-.\tools\test-game.ps1 -Executable .\NorthHaidian\HaidianField.exe -Cases Stores
+.\tools\test-game.ps1 -Executable '.\都市漫记\北京海淀\HaidianField.exe' -Cases Stores
 ```
 
 若要从源码测试，在仓库根目录使用下列命令。每项都把临时记录和截图留在 dist/checks 下。
@@ -125,6 +148,50 @@ foreach ($key in $views.Keys) {
 }
 python .\tools\build_routebook.py $target --day "$folder\day" --dusk "$folder\dusk" --valley "$folder\valley"
 ```
+
+## 打包双城版
+
+先按“双城版 Windows 快速构建”生成两个可执行程序、启动器和重庆手册，再执行上方北京手册拍摄命令。将两地手册与署名放回分发目录，然后运行校验和打包脚本。
+
+```powershell
+$root = (Resolve-Path '.\dist\都市漫记').Path
+$bj = Join-Path $root '北京海淀'
+$cq = Join-Path $root '重庆'
+Copy-Item -LiteralPath '.\docs\开始漫游.txt' -Destination $root
+Copy-Item -LiteralPath '.\dist\local\漫游手册.html','.\dist\local\按键与玩法.txt' -Destination $bj
+Copy-Item -LiteralPath '.\dist\local\资料' -Destination $bj -Recurse -Force
+Copy-Item -LiteralPath '.\docs\credits' -Destination "$bj\资料" -Recurse -Force
+Copy-Item -LiteralPath '.\docs\map-data.md' -Destination "$bj\资料"
+Get-ChildItem '.\cities\chongqing\docs' -File | Where-Object {
+    $_.Extension -in '.txt','.md'
+} | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination "$cq\资料" }
+Copy-Item -LiteralPath '.\cities\chongqing\game\assets\people\CREDITS.txt' -Destination "$cq\资料\行人来源.txt"
+Copy-Item -LiteralPath '.\docs\credits\沿用场景与地图.txt','.\docs\credits\湖畔小院与山林.txt' -Destination "$cq\资料"
+Copy-Item -LiteralPath '.\cities\chongqing\tools\shared.csv' -Destination "$cq\资料"
+python .\tools\package_journal.py $root .\dist\release --list
+python .\tools\package_journal.py $root .\dist\release
+```
+
+[打包脚本](../tools/package_journal.py)从两份手册取得画册图片路径，检查相对链接、版本、素材和许可。只打包指定文件。压缩后会重新读取每一个文件，比较压缩前后的 SHA-256。已有同名包时脚本会停止，请改用新的输出目录。不同时间构建的游戏和截图会导致校验值变化。
+
+### 渲染与窗口测试
+
+在 game 目录运行 `& $engine --script ../tools/batch_check.gd`。脚本比对 CPU 缓存和直接拼接五类网格得到的所有通道，并检查不同长宽高的箱体和运行中发生变化的自定义模型。两地的 `scripts/geo.gd` 相同，改动时请同步。
+
+Windows 启动器只在北京轻量档向引擎传递 `--rendering-method mobile`。在第二项命令的引擎参数部分加上该选项并把 `--balanced` 改成 `--safe`，可以复测轻量模式的切屏。示例从仓库根目录运行，测试时使用单独的输出目录。第一项加速模拟路线，第二项测试窗口恢复，两项都需要显卡。请依次运行。
+
+```powershell
+$folder = (New-Item -ItemType Directory -Force -Path '.\dist\checks').FullName
+$test = '.\dist\HaidianField.exe'
+$first = "--rendering-method mobile --audio-driver Dummy --fixed-fps 10 --log-file ""$folder\stability.log"" -- ""--shots=$folder\stability"" --safe --valley --travel-soak=2 --pace=32 --size=1280x720"
+$second = "--audio-driver Dummy --log-file ""$folder\recover.log"" -- ""--shots=$folder\recover"" --window-test --recovery-test --balanced --interval=5"
+foreach ($flags in $first, $second) {
+    $proc = Start-Process $test -ArgumentList $flags -PassThru -Wait
+    if ($proc.ExitCode -ne 0) { throw 'Check failed' }
+}
+```
+
+重庆窗口恢复、手记操作、切屏和地图截图测试由 `cities/chongqing/tools/build.ps1 -Verify -Visual` 运行。详见[重庆工程](../cities/chongqing/README.md)。
 
 ## 重建雕刻和庭院
 

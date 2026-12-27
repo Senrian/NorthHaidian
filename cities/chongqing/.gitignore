@@ -1,0 +1,10 @@
+/game/.godot/
+/game/assets/
+/game/.import/
+/dist/
+/tools/transit_validation/
+*.log
+*.tmp
+*.pyc
+__pycache__/
+export_credentials.cfg

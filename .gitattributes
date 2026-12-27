@@ -15,3 +15,10 @@
 *.jpg binary
 *.webp binary
 docs/controls.txt text eol=crlf
+*.ogg binary
+*.res binary
+*.jpeg binary
+*.import text eol=lf
+*.cs text eol=lf
+*.json text eol=lf
+*.csv text eol=lf

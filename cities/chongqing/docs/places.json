@@ -1,0 +1,324 @@
+[
+	{
+		"category": "江景",
+		"detail": "走到码头前端，看嘉陵江与长江合流。转身可以望见来福士空中连廊。",
+		"number": 1,
+		"photo": "district_00.bin",
+		"title": "朝天门 · 两江交汇"
+	},
+	{
+		"category": "江景",
+		"detail": "隔江望向洪崖洞与千厮门大桥。沿江往西游走，在双江码头可乘观光船。",
+		"number": 2,
+		"photo": "district_01.bin",
+		"title": "江北嘴 · 江滩观景"
+	},
+	{
+		"category": "江景",
+		"detail": "沿江边看灯火。过马路到吊脚楼前，坐电梯去四楼吃小吃，或到十一楼看夜景。",
+		"number": 3,
+		"photo": "district_02.bin",
+		"title": "洪崖洞 · 嘉陵江畔"
+	},
+	{
+		"category": "江景",
+		"detail": "隔江是渝中半岛，头顶有索道红色轿厢。走近下游的浮台可体验垂钓。",
+		"number": 4,
+		"photo": "district_03.bin",
+		"title": "南滨路 · 长江夜色"
+	},
+	{
+		"category": "江景",
+		"detail": "顺着老居民楼间的石梯下行，经过盖碗茶摊和冒着热气的蒸笼，再往下就是嘉陵江边的游船码头。",
+		"number": 5,
+		"photo": "district_04.bin",
+		"title": "崖线 · 临江天梯"
+	},
+	{
+		"category": "江景",
+		"detail": "从桥西步道看山城夜色。右手边是江北嘴，左手边是灯光层叠的吊脚楼。",
+		"number": 6,
+		"photo": "district_05.bin",
+		"title": "千厮门大桥 · 江上"
+	},
+	{
+		"category": "江景",
+		"detail": "越过长江的钢索旁是红色轿厢。向北穿过桥头上渝中，向南到南山登山口。",
+		"number": 7,
+		"photo": "district_06.bin",
+		"title": "东水门大桥 · 看索道"
+	},
+	{
+		"category": "乘游",
+		"detail": "走到浮台灯柱之间，按 E 上船。开船后可转头欣赏两岸灯火，途中按 E 提前返岸。",
+		"number": 8,
+		"photo": "district_07.bin",
+		"title": "洪崖洞码头 · 两江游"
+	},
+	{
+		"category": "乘游",
+		"detail": "走到浮台灯柱之间，按 E 上船。开船后可转头欣赏两岸灯火，途中按 E 提前返岸。",
+		"number": 9,
+		"photo": "district_08.bin",
+		"title": "江北嘴码头 · 夜航"
+	},
+	{
+		"category": "南山",
+		"detail": "从古道石碑前开始，按回车循林中石径登山。途中可随时停下，或用方向键自己走。",
+		"number": 10,
+		"photo": "hill_00.bin",
+		"title": "南山 · 黄葛古道"
+	},
+	{
+		"category": "南山",
+		"detail": "从圆形天台俯瞰两江灯火。转身走到门前可下楼。",
+		"number": 11,
+		"photo": "hill_01.bin",
+		"title": "南山 · 空中观景楼"
+	},
+	{
+		"category": "南山",
+		"detail": "前方是风雨亭，石板路沿山势拐弯。按回车继续上山，沿途有歇脚的茶桌。",
+		"number": 12,
+		"photo": "hill_02.bin",
+		"title": "南山 · 林间石阶"
+	},
+	{
+		"category": "南山",
+		"detail": "在半山挑台回望渝中。身后是石阶，按回车可继续向上走。",
+		"number": 13,
+		"photo": "hill_03.bin",
+		"title": "南山 · 回望两江"
+	},
+	{
+		"category": "南山",
+		"detail": "在老黄葛树下看渝中半岛。靠近观景楼入口可上到屋顶，按 T 切换到蓝调时刻。",
+		"number": 14,
+		"photo": "hill_04.bin",
+		"title": "南山 · 一棵树观景台"
+	},
+	{
+		"category": "街巷",
+		"detail": "四楼的临江长廊串起小面、盖碗茶和九宫格。走近摊前，可以和店家打个照面。",
+		"number": 15,
+		"photo": "hongya_00.bin",
+		"title": "洪崖洞 · 巴渝食街"
+	},
+	{
+		"category": "街巷",
+		"detail": "从两段飞瀑之间的木桥看山崖。沿石梯折返，可以从嘉滨路一直走到沧白路。",
+		"number": 16,
+		"photo": "hongya_01.bin",
+		"title": "洪崖洞 · 洪崖滴翠"
+	},
+	{
+		"category": "街巷",
+		"detail": "身后是沧白路，脚下是洪崖洞十一楼。越过几重青瓦，嘉陵江和千厮门大桥就在眼前。",
+		"number": 17,
+		"photo": "hongya_02.bin",
+		"title": "洪崖洞 · 城市阳台"
+	},
+	{
+		"category": "街巷",
+		"detail": "循着钟面找到碑下花坛，沿街能逛到民族路与民权路。",
+		"number": 18,
+		"photo": "skyline_00.bin",
+		"title": "解放碑 · 步行街"
+	},
+	{
+		"category": "街巷",
+		"detail": "东西向的红梁和南北向的黑梁交错叠放，转一个街角就能看到另一种颜色。",
+		"number": 19,
+		"photo": "skyline_01.bin",
+		"title": "国泰艺术中心 · 叠梁"
+	},
+	{
+		"category": "江景",
+		"detail": "前方亮着箭头的是直梯，走近可去水晶连廊。穿过中庭往东是观景广场。",
+		"number": 20,
+		"photo": "skyline_02.bin",
+		"title": "朝天门 · 来福士"
+	},
+	{
+		"category": "江景",
+		"detail": "四座塔楼上方的玻璃长廊。回到中段，乘直梯可下到朝天门。",
+		"number": 21,
+		"photo": "skyline_03.bin",
+		"title": "水晶连廊 · 空中花园"
+	},
+	{
+		"category": "江景",
+		"detail": "沿宽石阶上行，穿过两座剧场之间的门厅。入夜后，朝江的一面会变换颜色。",
+		"number": 22,
+		"photo": "skyline_04.bin",
+		"title": "重庆大剧院 · 江畔"
+	},
+	{
+		"category": "江景",
+		"detail": "从购物广场仰望五座塔楼，沿南边的街巷可回到嘉陵江岸。",
+		"number": 23,
+		"photo": "skyline_05.bin",
+		"title": "江北嘴 · 国金中心"
+	},
+	{
+		"category": "街巷",
+		"detail": "靠近长桌翻阅四篇山城故事，收集书签。右手边的楼梯通往二楼。",
+		"number": 24,
+		"photo": "skyline_06.bin",
+		"title": "半山书局 · 山城小读"
+	},
+	{
+		"category": "街巷",
+		"detail": "半山书局二楼。走进店内，靠近吧台可以冲杯咖啡。",
+		"number": 25,
+		"photo": "skyline_07.bin",
+		"title": "露台咖啡 · 望钟楼"
+	},
+	{
+		"category": "街巷",
+		"detail": "走近牌楼点亮巷灯。沿着金色箭头转弯，十八段石梯一直通向下半城。",
+		"number": 26,
+		"photo": "skyline_08.bin",
+		"title": "十八梯 · 上半城"
+	},
+	{
+		"category": "街巷",
+		"detail": "到井边读一读十八梯得名的两种说法。沿街向西，到「下半城」木牌旁继续下行。",
+		"number": 27,
+		"photo": "skyline_09.bin",
+		"title": "十八梯 · 古井春风"
+	},
+	{
+		"category": "街巷",
+		"detail": "从临江街口拾级而上。老茶馆、木格窗和小青瓦顺着坡地一层层升高。",
+		"number": 28,
+		"photo": "skyline_10.bin",
+		"title": "十八梯 · 下半城"
+	},
+	{
+		"category": "乘游",
+		"detail": "在江边看列车驶出居民楼。过街进李子坝站，乘单轨去临江。",
+		"number": 29,
+		"photo": "transit_00.bin",
+		"title": "李子坝 · 单轨穿楼"
+	},
+	{
+		"category": "乘游",
+		"detail": "从正街进站，坐电梯上楼，在站台边候车。",
+		"number": 30,
+		"photo": "transit_01.bin",
+		"title": "李子坝 · 2号线"
+	},
+	{
+		"category": "乘游",
+		"detail": "滨江观光线的东端。在这里登车，沿嘉陵江驶进李子坝。",
+		"number": 31,
+		"photo": "transit_02.bin",
+		"title": "临江 · 换乘站"
+	},
+	{
+		"category": "街巷",
+		"detail": "沿南滨路走进青砖门楼，敲一声大鼓，再循石阶上山。",
+		"number": 32,
+		"photo": "longmen_00.bin",
+		"title": "龙门浩 · 老街石门"
+	},
+	{
+		"category": "街巷",
+		"detail": "穿过屋檐下的灯笼，沿石阶在街巷间转弯。",
+		"number": 33,
+		"photo": "longmen_01.bin",
+		"title": "龙门浩 · 梯坎巷"
+	},
+	{
+		"category": "街巷",
+		"detail": "从玻璃栈台俯看南滨路，隔江望渝中半岛。",
+		"number": 34,
+		"photo": "longmen_02.bin",
+		"title": "龙门浩 · 揽月台"
+	},
+	{
+		"category": "街巷",
+		"detail": "在窗边落座，喝一碗热茶。出门便是揽月台。",
+		"number": 35,
+		"photo": "longmen_03.bin",
+		"title": "龙门浩 · 老茶铺"
+	},
+	{
+		"category": "街巷",
+		"detail": "穿过黄墙下的石拱门，沿青石甬道上行，登阶看大殿。",
+		"number": 36,
+		"photo": "huiguan_00.bin",
+		"title": "湖广会馆 · 禹王宫"
+	},
+	{
+		"category": "街巷",
+		"detail": "茶桌前按 E 入座，听一出江岸小戏。C 近看灯影，E 起身。",
+		"number": 37,
+		"photo": "huiguan_01.bin",
+		"title": "湖广会馆 · 齐安戏楼"
+	},
+	{
+		"category": "江景",
+		"detail": "沿红色钢拱走向江心。桥头两侧的直梯可以往返桥面和滨江步道。",
+		"number": 38,
+		"photo": "arch_00.bin",
+		"title": "朝天门大桥 · 钢桁拱"
+	},
+	{
+		"category": "江景",
+		"detail": "倚着上游一侧的栏杆，回望朝天门码头、来福士和两江汇流处。",
+		"number": 39,
+		"photo": "arch_01.bin",
+		"title": "朝天门大桥 · 两江回望"
+	},
+	{
+		"category": "乘游",
+		"detail": "按 E 乘索道，前往上新街。途中能转头看江景，转身可见对向轿厢。",
+		"number": 40,
+		"photo": "cable_00.bin",
+		"title": "长江索道 · 新华路"
+	},
+	{
+		"category": "乘游",
+		"detail": "按 E 乘索道，前往新华路。途中能转头看江景，转身可见对向轿厢。",
+		"number": 41,
+		"photo": "cable_01.bin",
+		"title": "长江索道 · 上新街"
+	},
+	{
+		"category": "乘游",
+		"detail": "前方是直梯，按 E 上楼。穿过候车廊，就可以乘索道过江。",
+		"number": 42,
+		"photo": "cable_02.bin",
+		"title": "索道入口 · 新华路"
+	},
+	{
+		"category": "江景",
+		"detail": "从旧城墙旁的石刻出发，穿过广场去看两江交汇，转身能看到来福士的八座塔楼。",
+		"number": 43,
+		"photo": "riverbank_00.bin",
+		"title": "朝天门 · 古渝雄关"
+	},
+	{
+		"category": "垂钓",
+		"detail": "按 E 坐下，空格或鼠标左键抛竿。见漂沉再提竿，松紧交替控线。",
+		"number": 44,
+		"photo": "fishing_00.bin",
+		"title": "垂钓 · 南滨路"
+	},
+	{
+		"category": "垂钓",
+		"detail": "按 E 坐下，空格或鼠标左键抛竿。见漂沉再提竿，松紧交替控线。",
+		"number": 45,
+		"photo": "fishing_01.bin",
+		"title": "垂钓 · 江北嘴"
+	},
+	{
+		"category": "垂钓",
+		"detail": "按 E 坐下，空格或鼠标左键抛竿。见漂沉再提竿，松紧交替控线。",
+		"number": 46,
+		"photo": "fishing_02.bin",
+		"title": "垂钓 · 嘉陵江"
+	}
+]

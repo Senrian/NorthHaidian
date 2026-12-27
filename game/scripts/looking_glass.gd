@@ -34,9 +34,12 @@ static func install(hub):
 	hub.add_child(n)
 	n._initialize()
 
-func _include(n:Node)->void:
+func _include(n:Node,landmarks_only:=false)->void:
 	if not n:return
 	if n is MeshInstance3D or n is MultiMeshInstance3D:
+		# Reflect major architecture. Small carvings and lattices are already
+		# sub-pixel in the half-resolution, rippled view.
+		if landmarks_only and n.visibility_range_end<142.:return
 		var shape:Mesh=n.mesh if n is MeshInstance3D else n.multimesh.mesh
 		if not shape or n.material_override==mat:return
 		for i in shape.get_surface_count():
@@ -44,7 +47,7 @@ func _include(n:Node)->void:
 		n.layers|=REFLECT
 		count+=1
 	else:
-		for child in n.get_children():_include(child)
+		for child in n.get_children():_include(child,landmarks_only)
 
 func _initialize()->void:
 	var w=h.world
@@ -55,6 +58,11 @@ func _initialize()->void:
 		haituo=resort.water
 		_include(resort.get_node("Shore"))
 	_include(h.lake.structures)
+	var palace=h.get_node_or_null("Heritage")
+	if palace:
+		for item in palace.get_children():
+			if item.name in ["SummerPalaceAxis","EasternCourts","SeventeenArches","SeaOfWisdom","LakePavilions","PalaceCruises"]:
+				_include(item,true)
 	_include(h.lake.skiff.skiff)
 	_include(h.lake.buoy)
 	_include(w.west.get_node("LuxueTan/PineBoardwalk"))

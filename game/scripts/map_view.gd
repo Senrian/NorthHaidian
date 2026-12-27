@@ -433,6 +433,7 @@ func _draw() -> void:
 			draw_polyline(line,Color("13252c"),width+2.,true)
 			draw_polyline(line,Color("f5c57e"),width,true)
 
+	if _s>.165:_regional_paths(md,region)
 	# —— 建筑 ——
 	for b in md["buildings"]:
 		var rb: Rect2 = b["rect"]
@@ -507,6 +508,54 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(nx,ny),Vector2(nx-3.1,ny+6.5),Vector2(nx+3.1,ny+6.5)]),C_GOLD)
 		draw_string(font_bold,Vector2(nx-5.,ny+17.5),"N",HORIZONTAL_ALIGNMENT_LEFT,-1,10,C_GOLD)
 	draw_rect(Rect2(Vector2.ZERO,size),Color(1.,1.,1.,.12),false,1.)
+
+# Elevation and water symbols in the old atlas predate the walkable
+# structures. Reuse the constructed route curves, including their endpoints.
+func _regional_paths(md:Dictionary,region:Rect2)->void:
+	if region.intersects(Rect2(-4090.,-9976.,195.,155.)) and md.has("haituo"):
+		var shore:=_points(md.haituo)
+		draw_colored_polygon(shore,Color("327389"))
+		draw_polyline(_closed(shore),Color("b4d5b3"),1.35,true)
+		draw_line(_m(Vector2(-3992.,-9818.)),_m(Vector2(-3992.,-9838.)),Color("ebce95"),clampf(_s*4.1,1.85,9.),true)
+	if region.intersects(Rect2(-3030.,-8960.,761.,108.)):
+		var a:=_m(Vector2(-2492.,-8912.))
+		var b:=_m(Vector2(-3016.,-8912.))
+		draw_line(a,_m(Vector2(-2305.,-8912.)),Color("f6daaa"),clampf(_s*7.,1.84,11.),true)
+		draw_line(a,b,Color("2c3935"),4.9,true)
+		draw_line(a,b,Color("f3b375"),1.88,true)
+		for j in 9:
+			var q:=a.lerp(b,j/8.)
+			if not Rect2(Vector2.ZERO,size).has_point(q):continue
+			draw_line(q-Vector2(0,4),q+Vector2(0,4),Color("302b20"),4.,true)
+			draw_line(q-Vector2(0,3),q+Vector2(0,3),Color("ffc782"),1.8,true)
+	if region.intersects(Rect2(-1150.,245.,760.,240.)):
+		for lane in md.get("south_paths",[]):
+			draw_polyline(_points(lane),Color("bcd7a79a"),clampf(_s*2.4,1.,4.),true)
+	if not region.intersects(Rect2(-927.,-80.,565.,312.)) or not md.has("gallery"):return
+	if _s>.48:
+		for j in 5:
+			var loop:=_ellipse_pts(Vector2(-792.,-12.+j*2.),Vector2(91.-j*14.,42.-j*5.))
+			draw_polyline(_closed(loop),Color("b4d09f43"),1.,true)
+	for i in md.cruises.size():
+		var route:=_points(md.cruises[i])
+		var selected:bool=selected_site==154+i or (i==2 and selected_site==155)
+		var tint:=Color("ffdf91") if selected else Color("d8fbf2bd")
+		if large and _s>.45:
+			for j in range(0,route.size()-1,3):
+				draw_polyline(route.slice(j,mini(route.size(),j+3)),tint,2.4 if selected else 1.34,true)
+			draw_circle(route[0],3.47 if selected else 2.7,tint,true,-1.,true)
+	var line:=_points(md.gallery)
+	draw_polyline(line,Color("4a352d"),clampf(_s*4.4,3.,10.2),true)
+	draw_polyline(line,Color("f6c082"),clampf(_s*2.76,1.67,7.8),true)
+	var bridge:=_points(md.crossing)
+	var width:=clampf(_s*5.12,2.48,13.6)
+	draw_polyline(bridge,Color("354444"),width+2.,true)
+	draw_polyline(bridge,Color("ffe7bc"),width,true)
+	if _s>.87:
+		var perpendicular:Vector2=(bridge[0]-bridge[1]).normalized().orthogonal()*(width*.5)
+		for j in 18:
+			var q:Vector2=bridge[0].lerp(bridge[1],j/17.)
+			draw_line(q-perpendicular,q+perpendicular,Color("695d4ca3"),1.,true)
 
 func _closed(pts: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array(pts)
@@ -825,6 +874,9 @@ func region_focus(index:int)->void:
 	elif index==-2 and player:
 		center=Vector2(player.position.x,player.position.z)
 		zoom=12.2 if center.y> -2620. else 7.9
+	elif index==preload("res://scripts/palace_sites.gd").FIRST:
+		center=Vector2(-562.,25.)
+		zoom=clampf(864./(_fit_scale()*750.),1.,MAX_ZOOM)
 	elif index==124:
 		center=Vector2(-1110.,-9926.)
 		zoom=clampf(535./(_fit_scale()*1200.),1.,MAX_ZOOM)
@@ -854,6 +906,7 @@ func focus_site(index:int)->void:
 		zoom=31. if index in [124,125,126,127] else 19.
 		queue_redraw()
 		return
+	if data[index].get("group","")=="园林":target=29.
 	if data[index].get("group","")=="西山":target=6.8
 	if data[index].get("group","")=="山湖":
 		if data[index].category=="boat":

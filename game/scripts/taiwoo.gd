@@ -10,6 +10,7 @@ const CHAPEL:=Vector3(-17.,0.,-26.)
 const ROPE:=Vector3(-21.3,1.41,-11.6)
 const COFFEE:=Vector3(13.,1.,11.5)
 const PEW:=Vector3(-15.,.48,-23.)
+const Stations=preload("res://scripts/taiwoo_stations.gd")
 const Cloth=preload("res://scripts/pleated_fabric.gd")
 var host
 var m:Dictionary={}
@@ -48,8 +49,10 @@ func install(h)->void:
 	_high_street()
 	_cafe()
 	_furniture()
-	_plant()
 	_finish(contact,"Shadows",143.,false)
+	Stations.new().build(self)
+	_connect_lift.call_deferred()
+	_plant()
 	h.action("taiwoo_bell",O+ROPE,2.56,"拉绳，听山谷里的钟声",_ring)
 	h.action("taiwoo_pew",O+PEW,2.16,"坐在长椅上看花窗",_rest)
 	h.action("taiwoo_coffee",O+COFFEE,2.45,"在露台试饮一杯手冲",_pour)
@@ -59,6 +62,17 @@ func install(h)->void:
 	d=null
 	small=null
 	contact=null
+
+func _connect_lift()->void:
+	var parent:=get_parent()
+	if parent:
+		Stations.dress(self,parent.get_node_or_null("TaiwooExpress"))
+
+func _look_downhill()->String:
+	var eye:Vector3=Stations.RIDGE+Stations.TELESCOPE+Vector3(.702,1.266,.02)
+	host.sit(eye,O+Vector3(-17.,14.,-22.))
+	host.player.camera.fov=22.
+	return "顺着两道缆索，可以看到山谷里的钟楼和步行街。"
 
 func _triplanar(id:String,source:String,scale:Vector3,tint:String,strength:=.7)->void:
 	var mat:=StandardMaterial3D.new()
@@ -88,7 +102,7 @@ func _palette()->void:
 	_triplanar("fir","surface/life_japanese_cedar_planks",Vector3(.318,.152,.265),"ae8866",.58)
 	_triplanar("shingle","farm_slate_floor_03",Vector3(.319,.574,.436),"696763",.76)
 	_triplanar("frame","yard/weathered_planks",Vector3.ONE*.439,"71523c",.852)
-	for row in [["wine","833633"],["pine","244c43"],["gold","b48045"],["ivory","faeccf"],["trim","4a392d"],["brass","a37b45"],["metal","383634"],["patina","43615e"],["rustic","ab6144"],["leaf","457033"],["pinecone","7a572c"],["ink","1d2e32"],["sky","80b3c2"],["ruby","b8413b"],["glass","33424b"],["sash","85796a"],["lamp","fff0b8"],["rubyglass","aa3629"],["lazuli","12457b"],["amber","d59e3c"],["paper","ffdfad"],["copper","805735"],["coffee","4a2817"],["petal","ed948b"],["cobalt","335275"]]:
+	for row in [["wine","833633"],["pine","244c43"],["gold","b48045"],["ivory","faeccf"],["trim","4a392d"],["brass","a37b45"],["metal","383634"],["patina","43615e"],["rustic","ab6144"],["leaf","457033"],["pinecone","7a572c"],["ink","1d2e32"],["sky","80b3c2"],["ruby","b8413b"],["glass","33424b"],["sash","85796a"],["lamp","fff0b8"],["rubyglass","8e2031"],["lazuli","163f72"],["sea","1f6767"],["amber","c48c39"],["paper","ffdfad"],["copper","805735"],["coffee","4a2817"],["petal","ed948b"],["cobalt","335275"]]:
 		var mat:=StandardMaterial3D.new()
 		mat.albedo_color=Color(row[1])
 		mat.roughness=.751
@@ -97,10 +111,22 @@ func _palette()->void:
 	for key in ["gold","brass","copper","metal","patina"]:
 		m[key].metallic=.561
 		m[key].roughness=.399
-	for key in ["lamp","paper","glass","lazuli","rubyglass","amber","sash"]:
+	for key in ["lamp","paper","glass","lazuli","rubyglass","amber","sea","sash"]:
 		m[key].emission_enabled=true
 		m[key].emission=Color("ffb767") if key in ["lamp","paper","glass","sash"] else m[key].albedo_color
 		m[key].roughness=.193
+	for key in ["rubyglass","lazuli","amber","sea"]:
+		var lead:StandardMaterial3D=m[key]
+		lead.albedo_texture=preload("res://assets/surface/white_plaster_02_Diffuse.jpg")
+		lead.normal_enabled=true
+		lead.normal_texture=preload("res://assets/surface/concrete_wall_004_nor_gl.jpg")
+		lead.normal_scale=.914
+		lead.uv1_triplanar=true
+		lead.uv1_scale=Vector3.ONE*2.174
+		lead.emission_texture=lead.albedo_texture
+		lead.clearcoat_enabled=true
+		lead.clearcoat=.434
+		lead.clearcoat_roughness=.114
 	m.glass.metallic=.334
 	var pane:StandardMaterial3D=m.glass.duplicate()
 	pane.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -190,7 +216,7 @@ func _light()->void:
 	m.paper.emission_energy_multiplier=.173+night*1.15
 	m.sash.emission_energy_multiplier=.014+night*.389
 	m.glass.emission_energy_multiplier=.0+night*.042
-	for key in ["lazuli","rubyglass","amber"]:m[key].emission_energy_multiplier=1.-night*.47
+	for key in ["lazuli","rubyglass","amber","sea"]:m[key].emission_energy_multiplier=.734-night*.293
 	for lamp in lights:lamp.light_energy=float(lamp.get_meta("power"))*(.023+night)
 	for j in dial.size():dial[j].rotation.z=-TAU*hour/(12. if j%2==0 else 1.)
 
@@ -236,39 +262,97 @@ func _square()->void:
 	for s:float in S:
 		d.box("brass",Vector3(10.751,.036,.04),Vector3(0,6.814+s*.852,.971))
 		for i in 2:d.box("gold",Vector3(.123,1.201,.065),Vector3(s*4.41+(i-.5)*.601,6.797,1.),0,0,-.566+i*1.132)
-	_label("太 舞 小 镇    TAIWOO",Vector3(0,6.871,.997),.823)
+	_label("太 舞 小 镇    THAIWOO",Vector3(0,6.871,.997),.681)
 	_end()
 	_batch("VillageGate")
 
-func _roof(w:float,depth:float,h:float,rise:float,wall:String)->void:
+func _roof(w:float,depth:float,h:float,rise:float,wall:String,projection:=1.017)->void:
 	var a:=atan2(rise,w)
 	var l:=Vector2(rise,w).length()
+	var edge:=(projection-1.017-depth)*.5
 	g.prism(wall,Vector3(w*2,rise,depth),Vector3(0,h,-depth*.5))
 	for s:float in S:
-		g.box("shingle",Vector3(l+1.1,.247,depth+2.034),Vector3(s*(w*.5+.354),h+rise*.5-.106,-depth*.5),0,0,-s*a)
-		g.box("tie",Vector3(l+1.085,.284,.228),Vector3(s*(w*.5+.354),h+rise*.5-.295,.883),0,0,-s*a)
-		d.box("copper",Vector3(.145,.153,depth+1.97),Vector3(s*(w+.821),h-.561,-depth*.5))
+		g.box("shingle",Vector3(l+1.1,.247,depth+1.017+projection),Vector3(s*(w*.5+.354),h+rise*.5-.106,edge),0,0,-s*a)
+		g.box("tie",Vector3(l+1.085,.284,.228),Vector3(s*(w*.5+.354),h+rise*.5-.295,projection-.134),0,0,-s*a)
+		d.box("copper",Vector3(.145,.153,depth+.953+projection),Vector3(s*(w+.821),h-.561,edge))
 		for i in 5:
 			var x:=s*(i+.42)*w*.2
 			var ht:=rise*(1.-absf(x)/w)
 			d.box("tie",Vector3(.146,ht,.184),Vector3(x,h+ht*.5,.044))
-			d.box("frame",Vector3(.172,.215,1.),Vector3(x,h+ht-.329,.447))
+			d.box("frame",Vector3(.172,.215,projection+.017),Vector3(x,h+ht-.329,projection*.5-.061))
 	g.box("tie",Vector3(2.*w+.68,.337,.348),Vector3(0,h-.11,.105))
-	d.box("patina",Vector3(.326,.283,depth+2.08),Vector3(0,h+rise+.103,-depth*.5))
+	d.box("patina",Vector3(.326,.283,depth+1.063+projection),Vector3(0,h+rise+.103,edge))
 
 func _rose(p:Vector3,r:float)->void:
 	var face:=Basis(X,PI*.5)
-	d.torus("ashlar",r,.131,p,face,36,6)
-	d.torus("gold",r*.86,.031,p+Z*.031,face,36,5)
-	for i in 24:
-		var a:=TAU*i/24.
-		var b:=TAU*(i+1)/24.
+	d.torus("ashlar",r,.07*r,p,face,42,6)
+	d.torus("brass",r*.936,.014*r,p+Z*.025,face,42,5)
+	d.torus("metal",r*.781,.022*r,p+Z*.033,face,42,5)
+	d.torus("gold",r*.293,.019*r,p+Z*.044,face,36,5)
+	for i in 12:
+		var a:=TAU*i/12.
 		var v:=Vector3(sin(a),cos(a),0.)
-		var w:=Vector3(sin(b),cos(b),0.)
-		d.tri(["lazuli","rubyglass","amber","lazuli"][i%4],p,p+v*r,p+w*r)
-		d.cyl_between("metal",p,p+v*r,.027,5)
-		d.torus("brass",r*.179,.026,p+v*r*.581+Z*.022,face,11,4)
-	d.torus("gold",r*.299,.041,p+Z*.033,face,16,5)
+		var tangent:=Vector3(cos(a),-sin(a),0.)
+		var c:=p+v*r*.551
+		var edge:=p+v*r*.856
+		var ring:=p+v*r*.139
+		for s:float in S:
+			var u:=v*cos(PI/12.)+tangent*s*sin(PI/12.)
+			var b:=p+u*r*.24
+			var k:=p+u*r*.752
+			d.tri("lazuli",b,k,c)
+			d.tri("lazuli",b,c,p+v*r*.222)
+			d.tri("lazuli",k,c,edge)
+			d.tri("sea",p+v*r,edge,p+u*r)
+			d.tri("sea",k,edge,p+u*r)
+			d.tri("lazuli",p,p+v*r*.293,p+u*r*.293)
+			d.tri("amber",p+Z*.008,b+Z*.008,ring+Z*.008)
+			var strip:=u.cross(Z)*(.017*r)
+			d.quad("ink",b-strip+Z*.017,b+strip+Z*.017,k+strip+Z*.017,k-strip+Z*.017)
+			var last:=p+v*r*.327
+			for j in 6:
+				var angle:=(j+1.)*PI/6.
+				var next:=c+(v*(-cos(angle)*.224)+tangent*s*(sin(angle)*.117))*r
+				d.tri("rubyglass" if j!=2 else "amber",c+Z*.012,last+Z*.012,next+Z*.012)
+				var line:=(next-last).cross(Z).normalized()*.013*r
+				d.quad("brass",last-line+Z*.022,next-line+Z*.022,next+line+Z*.022,last+line+Z*.022)
+				last=next
+		for j in 8:
+			var f:=TAU*j/8.
+			var h:=TAU*(j+1)/8.
+			d.tri("amber" if i%2 else "rubyglass",edge+Z*.023,edge+(v*sin(f)+tangent*cos(f))*.065*r+Z*.023,edge+(v*sin(h)+tangent*cos(h))*.065*r+Z*.023)
+		d.torus("gold",r*.066,.009*r,edge+Z*.024,face,9,4)
+	d.torus("brass",r*.092,.014*r,p+Z*.019,face,18,5)
+
+func _clock_dial()->void:
+	# Built into one mesh so the numerals stay legible at the far end of the square.
+	var face:=Basis(X,PI*.5)
+	d.torus("ink",1.319,.029,Z*.088,face,48,4)
+	d.torus("gold",.942,.022,Z*.091,face,48,4)
+	d.cyl("brass",.126,.112,.147,Z*.207-U*.0735,16,0.,PI*.5)
+	d.blob("gold",Z*.268,Vector3(.119,.119,.049),12,5)
+	for i in 60:
+		var angle:=TAU*i/60.
+		var n:=Vector3(sin(angle),cos(angle),0.)
+		d.box("ink",Vector3(.021,.068 if i%5==0 else .039,.017),n*1.368+Z*.119,0.,0.,-angle)
+		if i%5!=0:continue
+		var num:String=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"][i/5]
+		d.push(Transform3D(Basis(Z,-angle),n*1.125+Z*.108))
+		var width:=.0
+		for symbol in num:width+=.093 if symbol=="I" else .177
+		var pen:=-width*.5
+		for symbol in num:
+			var gap:=.093 if symbol=="I" else .177
+			var center:=X*(pen+gap*.5)
+			if symbol=="I":
+				d.box("ink",Vector3(.038,.245,.014),center)
+			else:
+				for side:float in S:
+					var offset:=side*.049 if symbol=="V" else .0
+					d.box("ink",Vector3(.032,.256,.014),center+X*offset,0.,0.,-side*.369)
+			for side:float in S:d.box("ink",Vector3(gap-.016,.021,.014),center+U*side*.119)
+			pen+=gap
+		d.pop()
 
 func _church()->void:
 	_begin(CHAPEL)
@@ -310,7 +394,17 @@ func _church()->void:
 	for i in 11:
 		var a:=(i-5)*.137
 		d.box("ashlar",Vector3(.288,.297,.238),Vector3(2.134*sin(a),7.021+2.134*cos(a),11.153),0,0,-a)
-	_roof(7.,22.,9.,5.961,"stucco")
+	_begin(Z*11.)
+	_roof(7.,22.,9.,5.961,"stucco",.154)
+	for s:float in S:
+		d.box("tie",Vector3(.196,3.718,.144),Vector3(1.696*s,10.937,.061),0.,0.,s*.612)
+		d.box("copper",Vector3(.387,.151,.214),Vector3(s*.621,12.547,.118))
+	d.cyl("frame",.037,.061,1.783,Vector3(.0,14.719,-.463),10)
+	d.cyl_between("copper",Vector3(-.791,16.149,-.463),Vector3(.799,16.149,-.463),.028,7)
+	d.tri("copper",Vector3(-.739,16.147,-.463),Vector3(-.419,16.259,-.463),Vector3(-.419,16.049,-.463))
+	d.box("patina",Vector3(.456,.288,.054),Vector3(.663,16.149,-.463),.0,.0,.056)
+	d.blob("brass",Vector3(.0,16.562,-.463),Vector3(.076,.093,.076),9,6)
+	_end()
 	_rose(Vector3(0,7.021,11.134),1.939)
 	_rose(Vector3(0,6.859,-10.532),2.934)
 	g.box("fir",Vector3(7.762,.743,.977),Vector3(0,.382,-10.119))
@@ -354,15 +448,15 @@ func _tower()->void:
 		_begin(Vector3(2.218*n,12.519,1.587*(1.-n)),n*PI*.5)
 		g.cyl("paper",1.436,1.436,.093,-U*.046,40,0,PI*.5)
 		g.torus("brass",1.433,.097,Z*.075,Basis(X,PI*.5),32,7)
-		for i in 12:
-			var a:=i*TAU/12.
-			d.box("ink",Vector3(.077,.218,.051),Vector3(sin(a)*1.234,cos(a)*1.234,.133),0,0,-a)
+		_clock_dial()
 		for i in 2:
 			var hand:=Node3D.new()
 			add_child(hand)
 			hand.transform=g._cur()*Transform3D(Basis.IDENTITY,Z*(.172+i*.054))
 			var shape:=Geo.new(m)
-			shape.box("metal",Vector3(.085,.82+i*.4,.036),U*(.284+i*.2))
+			shape.box("ink",Vector3(.077,.92+i*.31,.036),U*(.277+i*.161))
+			shape.blob("ink",U*(.521+i*.341),Vector3(.081,.143,.022),9,5)
+			shape.blob("gold",U*(.521+i*.341)+Z*.023,Vector3(.039,.074,.012),8,4)
 			_finish(shape,"Hand",243.,false,hand)
 			dial.append(hand)
 		_end()
@@ -664,8 +758,137 @@ func _cafe()->void:
 		var p:Array=[[5.,10.1],[8.92,12.383],[17.502,11.058],[21.47,13.367],[-37.,10.94],[-41.12,9.296],[-45.18,11.369]][i]
 		var root:=Vector3(p[0],.035,p[1])
 		_model("outdoor_table_chair_set_01",root,.968,.157*(i-3),64.)
+		_tableset(root,.157*(i-3),i)
 		if i%3!=0:_parasol(root,"wine" if i<4 else "pine")
+	_terrace()
 	_batch("CoffeeTerrace")
+
+func _tableset(origin:Vector3,turn:float,index:int)->void:
+	_begin(origin,turn)
+	# Each GLB is centred on its chairs. Its actual table top is off-centre.
+	_begin(Vector3(-.025,.826,.073))
+	for s:float in S:
+		var cup_at:=Vector3(.119*s,0.,.194*s)
+		var ceramic:="ivory" if s>0. else "pine"
+		small.cyl("ivory",.101,.079,.012,cup_at,15)
+		small.cyl(ceramic,.062,.044,.075,cup_at+U*.011,16)
+		small.torus(ceramic,.059,.004,cup_at+U*.086,Basis.IDENTITY,18,4)
+		small.cyl("coffee",.055,.052,.012,cup_at+U*.069,15)
+		small.torus(ceramic,.023,.006,cup_at+Vector3(.063*s,.048,0.),Basis(X,PI*.5),11,5)
+		small.cyl_between("brass",cup_at+Vector3(.073,-.0,.0)*s+U*.012,cup_at+Vector3(.076,.015,.101)*s+U*(.015-.015*s),.004,5)
+	var vase:=Vector3(-.181,0.,.033)
+	small.cyl("patina",.028,.066,.146,vase,9)
+	small.cyl("gold",.034,.031,.019,vase+U*.145,10)
+	for j in 4:
+		var a:=j*2.4
+		var point:=vase+Vector3(.066*cos(a),.292+sin(a)*.044,.066*sin(a))
+		small.cyl_between("leaf",vase+U*.107,point,.003,5)
+		for k in 5:
+			var theta:=k*TAU/5.
+			small.blob("ivory" if index%2 else "petal",point+Vector3(.021*sin(theta),0,.021*cos(theta)),Vector3(.014,.011,.022),5,3)
+		small.blob("amber",point+U*.009,Vector3(.012,.012,.012),6,3)
+	if index%3!=2:
+		small.box("paper",Vector3(.142,.008,.149),Vector3(.191,.007,-.064),.273)
+		for i in 6:
+			var a:=(i-2.5)*.342
+			small.blob("rustic" if i%2 else "gold",Vector3(.191+.071*sin(a),.024,-.095+.051*cos(a)),Vector3(.022,.024,.019+.019*cos(a)),7,4)
+	else:
+		small.box("wine",Vector3(.136,.018,.215),Vector3(.191,.012,-.062),-.391)
+		small.box("paper",Vector3(.137,.009,.214),Vector3(.192,.012,-.062),-.391)
+	_end()
+	_end()
+
+func _menu(p:Vector3,angle:float,words:String)->void:
+	_begin(p,angle)
+	_body(U*.611,Vector3(.827,1.178,.481))
+	for s:float in S:
+		for t:float in S:
+			d.box("fir",Vector3(.058,1.291,.059),Vector3(.381*s,.654,.136*t),0,-t*.193)
+		d.box("plank",Vector3(.814,.069,.074),Vector3(0.,1.199,.033*s))
+		d.box("plank",Vector3(.814,.07,.074),Vector3(0.,.241,.22*s))
+		d.cyl_between("brass",Vector3(.383*s,.413,-.194),Vector3(.383*s,.413,.194),.014,6)
+	d.box("ink",Vector3(.742,.932,.045),Vector3(0.,.722,.127),0,-.193)
+	# The sign tilts with its easel.
+	var label:=_label(words,Vector3(0.,.749,.155),.088,"ffecc8")
+	label.rotate_object_local(X,-.193)
+	label.visibility_range_end=27.
+	_ao(U*.034,.638,.479)
+	_end()
+
+func _terrace()->void:
+	_menu(Vector3(10.583,0.,10.281),PI+.182,"山谷手冲\nBREW BAR\n\n花香浅烘\n果香冰滴\n\n今日 · 可颂")
+	_menu(Vector3(-39.413,0.,11.651),PI-.173,"柴火披萨\nPIZZA\n\n罗勒番茄\n山野蘑菇\n\n11 — 20")
+	for x:float in [7.312,15.811,18.32]:
+		_trough(Vector3(x,.237,15.297),2.142,.742,.433,true)
+	# A stepped timber edge leaves a wide open aisle in front of the bar.
+	for x:float in [8.241,16.712]:
+		_trough(Vector3(x,.219,8.69),2.442,.548,.391,true)
+	for x:float in [4.142,21.734]:
+		_trough(Vector3(x,.274,14.215),.679,2.933,.481,true)
+	# Return plates, grinder with hopper, towels and a slim menu card.
+	var grinder:=Vector3(12.392,1.004,12.04)
+	small.cyl("ink",.114,.131,.063,grinder,12)
+	small.cyl("brass",.096,.082,.214,grinder+U*.06,14)
+	small.cyl("pane",.131,.055,.177,grinder+U*.276,18)
+	small.cyl("coffee",.111,.049,.134,grinder+U*.278,15)
+	small.cyl("ink",.139,.133,.022,grinder+U*.451,15)
+	for i in 5:small.cyl("ivory",.117,.089,.017,Vector3(12.891,1.001+.017*i,12.153),18)
+	d.box("tie",Vector3(.293,.038,.139),Vector3(13.396,1.016,11.681))
+	d.box("paper",Vector3(.238,.297,.018),Vector3(13.396,1.182,11.681),0,.034)
+	_label("今日豆单\n日晒 · 花香\n水洗 · 柑橘",Vector3(13.396,1.179,11.664),.031,"412618",PI).visibility_range_end=9.
+	for s:float in S:
+		_hanging(Vector3(13.+s*1.74,2.182,11.207),.489,.736)
+		_lamp(Vector3(13.+s*1.62,2.288,11.18),2.314,.716)
+
+func _hanging(p:Vector3,wires:float,scale_x:float)->void:
+	var rim:=.321*scale_x
+	d.torus("copper",rim,.022,p,Basis.IDENTITY,14,4)
+	d.cyl("rustic",rim,rim*.391,.257*scale_x,p-U*.257*scale_x,12)
+	d.cyl("coffee",rim*.931,rim*.935,.029,p-U*.019,12)
+	for j in 3:
+		var a:=TAU*j/3.
+		d.cyl_between("metal",p+U*wires,p+Vector3(sin(a),0.,cos(a))*rim,.012,5)
+	for j in 9:
+		var a:=TAU*j/9.
+		var loc:=p+Vector3(.201*sin(a),-.016,.201*cos(a))*scale_x
+		var xf:=Basis(U,a)*Basis.from_scale(Vector3.ONE*scale_x*(.344+sin(j)*.062))
+		boxes.append(g._cur()*Transform3D(xf,loc))
+
+func _chapel_square()->void:
+	# Stone flower beds frame the square without taking over the bell rope or aisle.
+	for loc:Vector3 in [Vector3(-23.843,.251,-10.976),Vector3(-11.897,.251,-14.277),Vector3(-19.246,.251,-6.83)]:
+		_trough(loc,3.073,.981,.428,true)
+	for sign_x:float in S:
+		var x:=-17.+sign_x*2.414
+		var p:=Vector3(x,0.,-14.361)
+		d.cyl("granite",.354,.418,.304,p,10)
+		d.cyl("rustic",.498,.258,.414,p+U*.252,15)
+		d.torus("copper",.496,.026,p+U*.666,Basis.IDENTITY,17,4)
+		_body(p+U*.342,Vector3(.843,.659,.843))
+		for i in 11:
+			var a:=i*2.399
+			var pos:=p+Vector3(.284*sin(a),.653,.284*cos(a))
+			boxes.append(Transform3D(Basis(U,a)*Basis.from_scale(Vector3.ONE*(.472-.111*cos(a))),pos))
+	for x:float in [-24.152,-18.475]:
+		var dir:=signf(x+21.3)
+		d.cyl_between("metal",Vector3(x-dir*.962,4.089,-11.801),Vector3(x,4.089,-11.462),.043,6)
+		d.cyl_between("metal",Vector3(x-dir*.839,3.53,-11.801),Vector3(x-dir*.137,4.089,-11.463),.029,6)
+		_hanging(Vector3(x,3.352,-11.462),.746,1.189)
+	for x:float in [-31.,-8.,2.,24.,38.,54.,70.]:
+		for s:float in S:
+			var p:=Vector3(x,3.076,s*5.74)
+			d.cyl_between("metal",p-X*.633,p+X*.633,.033,7)
+			for a:float in S:
+				d.cyl_between("metal",p-U*.434,p+X*a*.534,.022,6)
+				_hanging(p+Vector3(.577*a,-.579,.0),.59,.836)
+	for x:float in [-14.842,-12.67]:
+		g.box("granite",Vector3(.414,.543,.411),Vector3(x,.274,-15.073))
+		d.cyl("frame",.092,.132,2.403,Vector3(x,.534,-15.07),10)
+		d.box("metal",Vector3(.138,.14,.879),Vector3(x,2.839,-14.837))
+		d.cyl("paper",.184,.138,.393,Vector3(x,2.304,-14.539),6)
+		d.cyl("brass",.071,.22,.188,Vector3(x,2.681,-14.539),6)
+		d.cyl("metal",.152,.113,.081,Vector3(x,2.255,-14.539),6)
+		_lamp(Vector3(x,2.467,-14.307),3.1,1.26)
 
 func _model(key:String,p:Vector3,h:float,a:float,r:float)->void:
 	var item:Node3D=host.yard.model(self,key,p,h,a,-1,r)
@@ -757,6 +980,7 @@ func _pergola()->void:
 
 func _furniture()->void:
 	_pergola()
+	_chapel_square()
 	var prev:=Vector3.ZERO
 	for i in 9:
 		var x:float=[-65.,-47.,-31.,-8.,2.,24.,38.,54.,70.][i]
@@ -775,7 +999,7 @@ func _furniture()->void:
 				d.cyl_between("metal",p+radial*.214+U*4.59,p+radial*.273+U*5.082,.018,5)
 			if (i+(1 if s>0. else 0))%2==0:_lamp(p+U*4.713,7.7,2.43)
 			if i%3!=2:
-				var u:=p+Vector3(0,4.219,.624*s)
+				var u:=p+Vector3(0,4.219,.836*s)
 				d.cyl_between("metal",p+U*4.219,u+Z*.661*s,.026)
 				var points:=[]
 				for k in 9:
@@ -842,7 +1066,12 @@ func _many(mesh:Mesh,poses:Array,lo:float,hi:float,title:String)->void:
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.mesh=mesh
 	mm.instance_count=poses.size()
-	for i in poses.size():mm.set_instance_transform(i,poses[i])
+	var extent:=mesh.get_aabb()
+	var bounds:AABB=poses[0]*extent
+	for i in poses.size():
+		mm.set_instance_transform(i,poses[i])
+		bounds=bounds.merge(poses[i]*extent)
+	mm.custom_aabb=bounds
 	var node:=MultiMeshInstance3D.new()
 	add_child(node)
 	node.name=title
@@ -881,8 +1110,11 @@ func _plant()->void:
 		var kind:=key.left(-1)
 		var meshes:Array=db.get_meta(kind)[int(key.right(1))]
 		_many(meshes[0],plantings[key],.0,115.,"Summer"+key)
-		_many(meshes[1],plantings[key],115.,483.,"Distant"+key)
-	var kinds:=["detail/flower_gazania","furniture/flower_heliophila","detail/fern_02"]
+		_many(meshes[1],plantings[key],115.,734.,"Distant"+key)
+	preload("res://scripts/taiwoo_flowers.gd").new().fill(self,boxes)
+	# Sparse botanical accents in the closest planters. The procedural
+	# flower clusters carry the colour all the way down the street.
+	var kinds:=["detail/flower_gazania","detail/fern_02"]
 	for i in kinds.size():
 		var item:Node3D=host.yard.model(self,kinds[i],Vector3.ZERO,1.,0.,4 if i==0 else 0,44.)
 		var part:=item.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
@@ -892,9 +1124,10 @@ func _plant()->void:
 			if ancestor is Node3D:xf=ancestor.transform*xf
 			ancestor=ancestor.get_parent()
 		var poses:=[]
-		for j in boxes.size():
-			if j%3==i:poses.append(boxes[j]*xf)
-		_many(part.mesh,poses,.0,73.,"Baskets"+str(i))
+		for j in range(i*9,boxes.size(),41):
+			var p:=boxes[j].origin
+			if absf(p.x)<51. and p.y<1.72:poses.append(boxes[j]*xf)
+		_many(part.mesh,poses,.0,51.,"Baskets"+str(i))
 		item.free()
 	boxes.clear()
 	plantings.clear()

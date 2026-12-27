@@ -16,9 +16,31 @@ static func install(w:CampusWorld)->Node3D:
 	cover._prepare()
 	return cover
 
+func _clear_paving(im:Image)->void:
+	# The 2 m mask is shared by all three grass bands. Clear the actual
+	# footprints at load, leaving the shoulders irregular and wind-blown.
+	var pads:=[
+		[-2389,-8912,99,40],[-2325,-8912,3,69],[-2430,-8912,3,51],
+		[-2812,-8929,10.75,8.5],[-2492,-8912,20,23],[-3013,-8912,38,29],
+		[-3989,-9840,9,6],[-3992,-9829,1.75,4.5],
+		[-1041,-9691,9,11.8],[-1007,-9666,12,10],[-1024,-9680,57,2.31],
+		[-1064,-10080,3,14],[-1232,-10300,3.5,2.8],[-1128.6,-10514.7,5.9,4.1],
+		[-1022,-9426,4,4]]
+	for area in pads:
+		var center:Vector2=Vector2(area[0],area[1])-terrain.ORIGIN
+		var size:=Vector2(area[2],area[3])
+		var a:=Vector2i(((center-size)*.5).round())
+		var b:=Vector2i(((center+size)*.5).round())
+		im.fill_rect(Rect2i(a,b-a+Vector2i.ONE),Color.WHITE)
+	for path in [terrain.valley,terrain.alpine]:
+		for point:Vector2 in path:
+			var q:=Vector2i(((point-terrain.ORIGIN)*.5).round())
+			im.set_pixelv(q,Color(.474,.474,.474))
+
 func _prepare()->void:
 	var im:=Image.new()
 	im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/verge.bin"))
+	_clear_paving(im)
 	var mask:=ImageTexture.create_from_image(im)
 	rng.seed=158103
 	var grass:=Grass.new()
@@ -56,7 +78,7 @@ func _prepare()->void:
 		var strip:=MultiMeshInstance3D.new()
 		strip.multimesh=mm
 		strip.material_override=m
-		strip.custom_aabb=AABB(Vector3(-7740.,-4.,-11344.),Vector3(8320.,290.,8800.))
+		strip.custom_aabb=AABB(Vector3(-7740.,-4.,-11344.),Vector3(8320.,520.,8800.))
 		strip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(strip)
 	grass.free()
@@ -65,7 +87,7 @@ func _prepare()->void:
 
 func _process(_dt:float)->void:
 	var cam:=get_viewport().get_camera_3d()
-	var on:=cam and cam.global_position.z< -2510. and cam.global_position.y<259.
+	var on:=cam and cam.global_position.z< -2510. and cam.global_position.y<465.
 	if visible!=on:visible=on
 	if climate==world.weather:return
 	climate=world.weather

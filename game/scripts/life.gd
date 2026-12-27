@@ -100,6 +100,18 @@ func install(m)->void:
 	preload("res://scripts/creek.gd").install(self)
 	await main.load_stage(77,"西山道、山村与古寺")
 	await preload("res://scripts/west_ground.gd").new().install(self)
+	if "--old-parks" not in OS.get_cmdline_user_args():
+		await main.load_stage(79,"万寿山、十七孔桥与西洋楼")
+		var courts=preload("res://scripts/palace_district.gd").new()
+		add_child(courts)
+		await courts.install(self)
+		var outskirts:=preload("res://scripts/summer_outskirts.gd").new()
+		add_child(outskirts)
+		await outskirts.install(self)
+		await main.load_stage(81,"百望山岩壁和林下草木")
+		var paths:=preload("res://scripts/baiwang_paths.gd").new()
+		add_child(paths)
+		await paths.install(self)
 	await main.load_stage(83,"北岭步道与渡船")
 	preload("res://scripts/meadow_air.gd").install(self)
 	ferry=preload("res://scripts/punt.gd").install(self)
@@ -113,6 +125,9 @@ func install(m)->void:
 	highlands=preload("res://scripts/ne_district.gd").new()
 	add_child(highlands)
 	await highlands.install(self)
+	var ridges:=preload("res://scripts/alpine_ridges.gd").new()
+	add_child(ridges)
+	await ridges.install(self)
 	fishing=preload("res://scripts/valley_fishing.gd").new()
 	add_child(fishing)
 	fishing.install(self)
@@ -120,6 +135,7 @@ func install(m)->void:
 	preload("res://scripts/looking_glass.gd").install(self)
 	await main.load_stage(88,"街区与行人")
 	await preload("res://scripts/city_district.gd").install(self)
+	preload("res://scripts/landscape_lod.gd").configure(self)
 	print("[Life] stops ",stops.size()," activities ",actions.size()," roofs ",zones.size())
 
 func add_stop(id:String,title:String,spawn:Vector3,look:Vector3,description:String)->void:
@@ -184,7 +200,9 @@ func sit(pos:Vector3,look:Vector3)->void:
 	seated=true
 	active=""
 
+var cruise
 func stand()->void:
+	if cruise:cruise.abort()
 	if fishing:fishing.cancel()
 	if highlands:highlands.cancel()
 	if not seated:return
@@ -289,6 +307,7 @@ func _process(delta:float)->void:
 			line="%s   %.1f m    ·    %s"%[arrow,best,actions[key].title]
 	if highlands and highlands.in_lift():line="缆车行进中   ·   鼠标环顾   ·   E 返回出发站"
 	if ferry and ferry.passage:line=ferry.hint()
+	if cruise and cruise.active>=0:line=cruise.hint()
 	var cue:="seat" if seated else active
 	if ferry and ferry.passage:cue="anchor" if ferry.at_anchor else "crossing"
 	if not seated and active=="" and line!="":cue=line.get_slice(" · ",1).strip_edges()

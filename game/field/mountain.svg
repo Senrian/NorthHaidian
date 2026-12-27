@@ -1,19 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bc6bf"/><stop offset=".66" stop-color="#ffdea0"/><stop offset="1" stop-color="#ffb75c"/></linearGradient>
-<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#638d84"/><stop offset="1" stop-color="#092d33"/></linearGradient>
-<clipPath id="frame"><rect x="68" y="68" width="888" height="888" rx="203"/></clipPath></defs>
-<g clip-path="url(#frame)">
-<path fill="url(#sky)" d="M0 0h1024v1024H0z"/>
-<circle cx="680" cy="364" r="148" fill="#fff6ce"/>
-<path fill="#819880" d="m0 480 200-143 53 22 85-76 28 17 64-71 44 64 23 7 48 90 38-6 102 66 120-142 70 43 149-100v446H0z"/>
-<path fill="#3d6960" d="m0 342 88 23 21 42 114 42 29 54 119-94 39 6 54-47 79 113 80 18 42 44 25-8 77-45 61 6 34-93 162-42v325H0z"/>
-<path fill="#173e3c" d="M0 362 164 516l91 8 98 61 70 18 73 24 89-29 99-18 140-60 200-79v269H0z"/>
-<path fill="url(#lake)" d="M0 609h1024v415H0z"/>
-<path fill="#ffdb81" d="m599 631 163-2-74 12zm36 54 101-14-15 17zm-53 17 166 9-38 8zm67 73 80-15 12 6zm-408-25 249-10 17 8z"/>
-<g fill="#102d2d"><path d="m247 397 72-21 52-54 13-49 15 49 50 54 75 21-50 24H295zM283 507l64-32 36-41 40 41 68 32-31 16H306z"/><path d="M318 401h24l-17 217h-25zm108 0h24l17 217h-25zM280 579h215v36H280zM367 514h34v87h-34z"/></g>
-<path fill="#ffc960" d="M353 412h62v66h-62z"/>
-<path fill="#facc78" d="m314 770 448-15-63 44H380z"/><path fill="#9d4829" d="m323 779 428-13-61 39H386z"/>
-<path d="m442 824 191-131" stroke="#ffd88a" stroke-width="14" stroke-linecap="round"/>
-<path fill="none" stroke="#1d4542" stroke-width="13" stroke-linecap="round" d="m504 209 37 15 37-27m-8-44 27 10 29-22"/>
-</g></svg>
+  <title>京北行记 · 山影长桥</title>
+  <defs>
+    <clipPath id="seal"><rect x="35" y="35" width="954" height="954" rx="218"/></clipPath>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#275b60"/><stop offset=".58" stop-color="#82a58d"/>
+      <stop offset=".91" stop-color="#f4bd73"/><stop offset="1" stop-color="#ffda99"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#76a493"/><stop offset=".68" stop-color="#1f585b"/><stop offset="1" stop-color="#102f36"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffedbb"/><stop offset="1" stop-color="#ffa151"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#seal)">
+    <rect width="1024" height="700" fill="url(#sky)"/>
+    <circle cx="680" cy="338" r="195" fill="url(#sun)"/>
+    <path fill="#648575" d="M0 260l60 15 63 63 40-16 122 75 99 16 51-33 79 32 48-4 105 59 30-22 24 1 65-45 42 3 83-100 48-21 65-78v495H0z"/>
+    <path fill="#35686a" d="M0 428l81-75 52 71 64 10 37 47 69 26 42-33 33 4 44-49 127 55 62-9 87 56 126-58 26-35 51-2 46-43 77-17v279H0z"/>
+    <path fill="#f8dda7" d="M481 504l-147-6 61 16-39 6 241 7-43-10 43-4zm251-75 126-7-40 12 77 2-178 11 26-10z"/>
+    <path fill="#173f42" d="M0 460l93 20 47 45 38-14 49 28 163 5 69-35 38 16 109 14 33 25 93 10 67-29 30-27 24 5 87-47 84-91v295H0z"/>
+    <g fill="#112f33">
+      <path d="M309 154l10-55 11 55 14 6-1 16q66 81 145 68-33 40-62 44H202q-49-9-58-44 90 8 143-68l-3-16z"/>
+      <path d="M226 262h176v187H226z"/>
+      <path d="M222 335q-48 40-99 33 26 50 116 50h156q91 0 116-50-66 9-103-33zm-19 59h222v176H203z"/>
+      <path d="M200 476q-46 38-109 33 41 48 131 48h186q92 0 135-48-72 5-117-33z"/>
+      <path d="M78 613l87-15v-35h304v34l112 12v62H78z"/>
+    </g>
+    <path fill="#ffd286" d="M248 286h21v48h-21zm48 0h37v48h-37zm64 0h22v48h-22zM225 420h25v54h-25zm62 0h54v54h-54zm91 0h24v54h-24z"/>
+    <path stroke="#f0bb66" stroke-width="11" stroke-linecap="round" fill="none" d="M166 258q29 15 78 15h137q48 0 87-15M141 382q53 20 102 17h149q52 0 99-17"/>
+    <path fill="#16363b" d="M518 200q62-23 93 10 29-47 84-38-52 12-75 56l-15 3q-26-29-87-31zm180-74q44-13 59 7 20-29 55-26-31 9-50 43h-10q-19-21-54-24z"/>
+    <rect y="641" width="1024" height="383" fill="url(#lake)"/>
+    <path fill="#ffd990" d="M624 678l158-5-89 17zm-45 52 224-17-31 18-133 9zm54 55 119-8-88 20zm-77 28 262-12-119 19zm87 57 80-5-112 19z"/>
+    <path fill="#0e3037" d="M0 626q249 13 429-7 236-58 423-18l172 36v87l-90-4c-5-57-74-58-82-7h-39c-15-136-213-136-231-2l-48 1c-8-95-142-94-153 2l-44 2q-36-110-100 3H0z"/>
+    <path d="M0 626q216 12 391-14 246-73 460-20l173 33" fill="none" stroke="#ffd990" stroke-width="18"/>
+    <path d="M90 755l360-11-186 23zm162 68 258-6-186 26zm43 91 197-4-78 13z" fill="#91ae95"/>
+    <path fill="#0a2b33" d="M213 803q107 24 334 4l-42 48H293q-55-13-80-52z"/>
+    <path d="M243 802q166 32 315-3M330 868l140-119" stroke="#f9c975" stroke-linecap="round" stroke-width="15" fill="none"/>
+  </g>
+  <rect x="40" y="40" width="944" height="944" rx="211" fill="none" stroke="#092e36" stroke-width="12"/>
+</svg>

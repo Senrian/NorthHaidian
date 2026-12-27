@@ -41,6 +41,19 @@ func run(m)->void:
   b._choose(i,false)
   m._expect(b.selected==i and b.picture.texture!=null and b.story.text.length()>4 and a.distance_to(p.position)<.01,"preview "+str(i))
  m._expect(b.stamps.is_empty(),"no visits from browsing")
+ m._expect(b._views.size()<=b.RECENT_VIEWS,"bounded map photos")
+ var initial:int=b.buttons[0].get_meta("slot")
+ var same:Button=b.buttons[0]
+ b._order(initial)
+ b._filter(b.CATEGORIES.find("钓鱼"))
+ m._expect(b.buttons.size()==3 and b.buttons[0]==same,"map row reuse")
+ var first:int=b.selected
+ m._expect(b.select_key(KEY_DOWN) and b.selected!=first and b.selected>=139 and b.selected<=141,"map next")
+ m._expect(b.select_key(KEY_UP) and b.selected==first,"map previous")
+ b.findbox.grab_focus()
+ m._expect(not b.select_key(KEY_ENTER) and b.visible,"no travel during IME")
+ b.findbox.release_focus()
+ b._filter(0)
  for query in ["玉河","划船","看鹿","延庆","沙河","登山","做饭","夜游","照相馆","山泉","老陈","快递","花房","林姨","瀑布","西山道","古寺","逛街","晴川汇","杏溪里","栖光里"]:
   b.findbox.text=query
   b._query(query)

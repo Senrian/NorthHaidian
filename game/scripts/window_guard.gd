@@ -26,6 +26,7 @@ var restores:=0
 var surface
 var _last_intervention:=-22000
 var _fault_count:=0
+var _manual_test_rate:=false
 var _verify_in:=-1.
 var _white_reads:=0
 var _home_size:=Vector2i.ZERO
@@ -43,6 +44,7 @@ func install(owner_node)->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	hide()
 	testing=main._shot_mode or main._selftest
+	_manual_test_rate=testing and ("--recovery-test" in OS.get_cmdline_user_args() or "--window-test" not in OS.get_cmdline_user_args())
 	compact=OS.get_cmdline_user_args().has("--safe")
 	rules=main.life.lake.rules
 	balanced=not compact and ("--balanced" in OS.get_cmdline_user_args() or (bool(rules.balancedByDefault) and not testing and not "--high" in OS.get_cmdline_user_args()))
@@ -234,7 +236,7 @@ func resume()->void:
 func lost()->void:
 	if closing:return
 	inactive=true
-	Engine.max_fps=12
+	Engine.max_fps=6 if main._input_ready else 12
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if main._input_ready and not resizing:pause()
 	print("[Window] focus out ",Time.get_ticks_msec()," ms, paused ",active)
@@ -357,8 +359,20 @@ func _surface_step(dt:float)->void:
 			_measure()
 		elif _verify_in<0.:_verify_in=.04
 
+func _limit_background_work()->void:
+	if not main._input_ready:return
+	if _manual_test_rate:return
+	# Keep the viewport and swapchain intact on focus loss. Drawing the same
+	# paused frame at the outdoor rate wastes time on a shared laptop GPU.
+	var cap:=int(rules.maxFps)
+	if inactive or w.mode==Window.MODE_MINIMIZED:cap=6
+	elif active:cap=24
+	elif main.hud and main.hud.bigmap_visible:cap=30
+	if Engine.max_fps!=cap:Engine.max_fps=cap
+
 func _process(dt:float)->void:
 	if closing:return
+	_limit_background_work()
 	_surface_step(dt)
 	if watch>0 and w.mode!=Window.MODE_MINIMIZED and w.size.x>30 and w.size.y>30:
 		watch-=1
@@ -444,6 +458,8 @@ func quit_game()->void:
 	if closing:return
 	closing=true
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	# Hide the last rendered frame while the engine unloads the large scene.
+	if not testing and w.mode!=Window.MODE_MINIMIZED:w.mode=Window.MODE_MINIMIZED
 	print("[Window] normal exit")
 	get_tree().paused=false
 	get_tree().quit()

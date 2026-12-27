@@ -8,7 +8,7 @@ const LINE:=Color("42564f")
 const DARK:=Color("12221f")
 const BASE:=Color("1b302b")
 const HOVER:=Color("38574a")
-const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","山湖","东北","山镇","钓鱼","足迹"]
+const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","山湖","东北","山镇","钓鱼","园林","足迹"]
 var hud
 var m
 var map
@@ -25,6 +25,12 @@ var go:Button
 var scroll:ScrollContainer
 var list:VBoxContainer
 var rows:Array=[]
+# Buttons retain their list position. Rebinding their IDs avoids deleting and
+# rebuilding the entire district list on each keystroke or click.
+var _pool:Array[Button]=[]
+const RECENT_VIEWS:=5
+var _views:Dictionary={}
+var _view_order:Array[String]=[]
 var buttons:Array[Button]=[]
 var filters:Array[Button]=[]
 var regions:Array[Button]=[]
@@ -99,6 +105,8 @@ func _button(txt:String,fn:Callable,sz:=17)->Button:
  return b
 
 func _highlight(b:Button,on:bool)->void:
+ if b.get_meta("selected",-1)==int(on):return
+ b.set_meta("selected",int(on))
  b.add_theme_color_override("font_color",DARK if on else PAPER)
  b.add_theme_stylebox_override("normal",_style(GOLD if on else BASE))
 
@@ -135,7 +143,7 @@ func setup(parent_hud)->void:
  _label("京 北 舆 图",26,9,208,60,31,PAPER,"serif_bold")
  _label("海淀  /  昌平  /  延庆",217,21,179,40,16,MUTED)
  for i in CATEGORIES.size():
-  filters.append(_action(CATEGORIES[i],378+53*i,18,50,40,_filter.bind(i),18))
+  filters.append(_action(CATEGORIES[i],378+49*i,18,47,40,_filter.bind(i),18))
  counter=_label("",1071,18,151,40,17,GOLD)
  _action("背包",1223,18,77,40,_inventory)
  _action("京北行记",1310,18,100,40,_journal)
@@ -153,7 +161,7 @@ func setup(parent_hud)->void:
  hud.bigmap_view=map
  _place(frame,map,24,147,990,624)
  map.picked.connect(_picked)
- map_help=_label("拖动平移    /    滚轮缩放    /    右键全图    /    点击标记查看介绍",26,785,810,54,17,MUTED)
+ map_help=_label("拖动平移    /    滚轮缩放    /    右键全图    /    ↑ ↓ 选地点    /    回车前往",26,785,810,54,17,MUTED)
  for i in 4:
   var dest:int=Index.Lake.FIRST+(0 if i==0 else i+4)
   var text:String=["巡湖  ·  南埠船行","短坡  ·  0.84 公里","越岭  ·  2.02 公里","长程  ·  8.59 公里"][i]
@@ -217,7 +225,8 @@ func bind(owner_node)->void:
   elif i<Index.City.FIRST:_visited_points.append(Index.West.landing(i-101))
   elif i<Index.Lake.FIRST:_visited_points.append(Index.City.STARTS[i-Index.City.FIRST])
   elif i<Index.Valley.FIRST:_visited_points.append(Index.Lake.landing(i-Index.Lake.FIRST))
-  else:_visited_points.append(Index.Valley.landing(i-Index.Valley.FIRST))
+  elif i<Index.Palace.FIRST:_visited_points.append(Index.Valley.landing(i-Index.Valley.FIRST))
+  else:_visited_points.append(Index.Palace.landing(i-Index.Palace.FIRST))
  if not m._shot_mode and not m._selftest:_logfile="user://journey_stamps.json"
  _load_stamps()
 
@@ -327,6 +336,7 @@ func _filter(i:int)->void:
  if group=="西山":map.region_focus(101)
  if group=="商场":map.region_focus(Index.City.FIRST)
  if group=="东北":map.region_focus(Index.Valley.FIRST)
+ if group=="园林":map.region_focus(Index.Palace.FIRST)
  if group in ["山镇","钓鱼"]:map.focus_site(selected)
 
 func _query(text:String)->void:
@@ -347,7 +357,25 @@ func _picked(i:int)->void:
 func _list_pick(i:int)->void:
  findbox.release_focus()
  _choose(i,true)
- for j in buttons.size():_highlight(buttons[j],buttons[j].get_meta("slot")==i)
+
+func select_key(k:int)->bool:
+ if not _is_open or not visible or findbox.has_focus() or _moving:return false
+ if k==KEY_ENTER or k==KEY_KP_ENTER:
+  if not go.disabled:confirm()
+  return true
+ if k not in [KEY_UP,KEY_DOWN] or buttons.is_empty():return false
+ var pos:=0
+ for j in buttons.size():
+  if buttons[j].get_meta("slot")==selected:
+   pos=j
+   break
+ pos=posmod(pos+(1 if k==KEY_DOWN else -1),buttons.size())
+ _press_row(pos)
+ scroll.ensure_control_visible(buttons[pos])
+ return true
+
+func _press_row(pos:int)->void:
+ if pos>=0 and pos<buttons.size():_list_pick(buttons[pos].get_meta("slot"))
 
 func open_at(i:=-1)->void:
  if not m:return
@@ -436,20 +464,25 @@ func _order(anchor:int)->void:
   ids.erase(anchor)
   ids.push_front(anchor)
  caption.text=("搜索结果" if _is_search else "附近与更多地点")+"　 /　"+str(ids.size())+" 处"
- for child in list.get_children():
-  list.remove_child(child)
-  child.queue_free()
+ for pos in range(ids.size(),buttons.size()):buttons[pos].hide()
  buttons.clear()
- for j in ids:
+ for pos in ids.size():
+  var j:int=ids[pos]
   var item:Dictionary=rows[j]
   var detail:=("已访" if visited(j) else str(item.group))+"　　"+str(item.name)
-  var b:=_button("  "+detail,_list_pick.bind(j),16 if detail.length()>23 else 17)
-  b.custom_minimum_size.y=39.
-  b.alignment=HORIZONTAL_ALIGNMENT_LEFT
-  b.clip_text=true
+  if pos==_pool.size():
+   var fresh:=_button("",_press_row.bind(pos))
+   fresh.custom_minimum_size.y=39.
+   fresh.alignment=HORIZONTAL_ALIGNMENT_LEFT
+   fresh.clip_text=true
+   list.add_child(fresh)
+   _pool.append(fresh)
+  var b:=_pool[pos]
+  b.text="  "+detail
+  b.add_theme_font_size_override("font_size",16 if detail.length()>23 else 17)
   b.set_meta("slot",j)
+  b.show()
   _highlight(b,selected==j)
-  list.add_child(b)
   buttons.append(b)
  scroll.scroll_vertical=0
 
@@ -462,6 +495,7 @@ func _choose(i:int,move:bool)->void:
  map.selected_site=i
  if move:map.focus_site(i)
  map.queue_redraw()
+ for button in buttons:_highlight(button,button.get_meta("slot")==i)
  var row:Dictionary=rows[i]
  heading.text=row.name
  heading.add_theme_font_size_override("font_size",24 if heading.text.length()>15 else 27)
@@ -490,19 +524,32 @@ func _choose(i:int,move:bool)->void:
  picture.show()
  if row.photo>=0:
   var f:="res://assets/scenery/%02d.bin"%row.photo
-  if row.group in ["东北","山镇","钓鱼"]:f="res://field/%d.bin"%row.photo
+  var update:="res://field/%d.bin"%row.photo
+  if FileAccess.file_exists(update):f=update
   if row.group=="山湖":
    f="res://field/%d.bin"%row.photo
    if not FileAccess.file_exists(f):f="res://assets/scenery/108.bin"
   if row.photo>=98 and row.photo<101 and not FileAccess.file_exists(f):f="res://assets/scenery/%02d.bin"%[82,0,45][row.photo-98]
-  if FileAccess.file_exists(f):
-   var image:=Image.new()
-   if image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(f))==OK:
-    image.generate_mipmaps()
-    picture.texture=ImageTexture.create_from_image(image)
+  picture.texture=_photo(f)
  if picture.texture==null:
   picture.hide()
   if row.photo<0:meta.text="我的足迹    /    "+row.when
+
+func _photo(path:String)->Texture2D:
+ if _views.has(path):
+  _view_order.erase(path)
+  _view_order.append(path)
+  return _views[path]
+ if not FileAccess.file_exists(path):return null
+ var image:=Image.new()
+ if image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path))!=OK:return null
+ image.generate_mipmaps()
+ var tx:=ImageTexture.create_from_image(image)
+ if image.get_width()>1280:return tx
+ if _view_order.size()>=RECENT_VIEWS:_views.erase(_view_order.pop_front())
+ _view_order.append(path)
+ _views[path]=tx
+ return tx
 
 func confirm()->void:
  if not _is_open or not visible or _moving or selected<0 or not selected in filtered:return

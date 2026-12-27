@@ -133,7 +133,7 @@ var ambience:=preload("res://scripts/ambience.gd").new()
 
 func _ready() -> void:
 	_parse_args()
-	get_window().title="京北行记 · 槐溪谷    /    "+str(ProjectSettings.get_setting("application/config/version",""))
+	get_window().title="京北行记 · 园林与山谷    /    "+str(ProjectSettings.get_setting("application/config/version",""))
 	add_child(window_guard)
 	window_guard.install(self)
 	if _shot_mode and _shot_size != Vector2i.ZERO:
@@ -170,6 +170,8 @@ func _ready() -> void:
 		world.name="Campus"
 		add_child(world)
 		world.build(mats)
+	if "--old-parks" not in OS.get_cmdline_user_args():
+		preload("res://scripts/garden_restore.gd").clear(world)
 	if world.has_node("DistantMountains"):world.get_node("DistantMountains").visible=false
 	await load_stage(37,"北部山脊与公路")
 	world.add_relief()
@@ -227,9 +229,13 @@ func _ready() -> void:
 	var valley_id:=7 if "--taiwoo" in entry_flags else (11 if "--haituo" in entry_flags else (15 if "--fish" in entry_flags else 2))
 	var valley_start:=valley_id!=2 or entry_flags.is_empty() or entry_flags.has("--valley")
 	var lake_start:=entry_flags.has("--lake")
+	var park_id:=15 if "--ruins" in entry_flags else (142 if "--summer" in entry_flags else -1)
 	if valley_start:
 		var valley_entry:=preload("res://scripts/ne_sites.gd").landing(valley_id)
 		player.set_view(valley_entry,valley_entry+Vector3.FORWARD)
+	elif park_id>=0:
+		if park_id==15:player.set_view(Landmarks.LIST[15].view,Landmarks.LIST[15].look)
+		else:player.set_view(preload("res://scripts/palace_sites.gd").landing(0),preload("res://scripts/palace_sites.gd").STOPS[0][3])
 	elif lake_start:
 		var berth:=preload("res://scripts/lake_sites.gd").landing(0)
 		player.set_view(berth,berth+Vector3.FORWARD)
@@ -243,6 +249,16 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	player.arrived.connect(func():hud.show_toast("已到海坨山草甸" if player.branch==8 else "已回到海坨山谷" if player.branch==9 else "已到云岫台" if player.branch==6 else "已回到南坡梯田" if player.branch==7 else "已到瞭望台木梯下" if player.branch==4 else "已回到北岭登山口" if player.branch==5 else "已走完西山道" if player.branch>=2 else "已抵达望京楼    按 Enter 登楼远眺",4.))
+	if _shot_mode:
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--travel-soak="):
+				await preload("res://scripts/travel_soak.gd").new().run(self)
+				get_tree().quit(0 if failures.is_empty() else 2)
+				return
+	if _shot_mode and OS.get_cmdline_user_args().has("--gardens-test"):
+		await preload("res://scripts/palace_check.gd").new().run(self)
+		get_tree().quit(0 if failures.is_empty() else 2)
+		return
 	if _shot_mode and OS.get_cmdline_user_args().has("--valley-test"):
 		await preload("res://scripts/ne_check.gd").new().run(self)
 		await life.highlands.lift.verify(self)
@@ -376,7 +392,7 @@ func _ready() -> void:
 	var start_bike:=OS.get_cmdline_user_args().has("--ride-start")
 	var start_yq:=OS.get_cmdline_user_args().has("--yanqing")
 	var start_wall:=OS.get_cmdline_user_args().has("--greatwall")
-	if not lake_start and not valley_start:_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
+	if not lake_start and not valley_start and park_id<0:_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
 	var wall_start:=OS.get_cmdline_user_args().has("--walk-wall")
 	var pass_start:=OS.get_cmdline_user_args().has("--walk-pass")
 	if wall_start or pass_start:_focus_landmark(50 if pass_start else 52,false,false)
@@ -420,6 +436,10 @@ func _ready() -> void:
 			hud.skip_intro()
 			preview_stop("city",0)
 			hud.book.map.region_focus(113)
+		elif park_id>=0:
+			hud.skip_intro()
+			if park_id==15:_focus_landmark(15,true,true)
+			else:preload("res://scripts/palace_sites.gd").arrive(life,0)
 		elif valley_start:
 			hud.skip_intro()
 			preview_stop("valley",valley_id)
@@ -458,7 +478,18 @@ func _show_boot() -> void:
 	boot_layer.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var image:=Image.new()
-	var cover:="res://field/116.bin"
+	var flags:=OS.get_cmdline_user_args()
+	var frame:="westland"
+	var title:="昆明湖 · 万寿山"
+	for view in [["--valley","126","槐溪村"],["--taiwoo","132","太舞小镇"],["--haituo","138","海坨草甸"],["--ruins","149","圆明园 · 大水法"],["--lake","116","芦雪潭"],["--fish","139","芦雪潭 · 南埠"]]:
+		if view[0] in flags:
+			frame=view[1]
+			title=view[2]
+			break
+	var cover:="res://field/"+frame+".bin"
+	if not FileAccess.file_exists(cover):
+		cover="res://field/126.bin"
+		title="槐溪村 · 栗香小院"
 	if FileAccess.file_exists(cover) and image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(cover))==OK:
 		var photo:=TextureRect.new()
 		photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -482,7 +513,7 @@ func _show_boot() -> void:
 	bg.add_child(v)
 	v.anchor_left=.078
 	v.anchor_right=.432
-	v.anchor_top=.34
+	v.anchor_top=.17
 	v.anchor_bottom=.87
 	v.alignment=BoxContainer.ALIGNMENT_END
 	v.add_theme_constant_override("separation",10)
@@ -490,9 +521,23 @@ func _show_boot() -> void:
 	var sans:Font=load("res://assets/fonts/NotoSansSC-VF.ttf")
 	var book:=Mats.text_face(serif,680)
 	var type:=Mats.text_face(sans,520)
-	_boot_line(v,"京  北  行  记    /    槐  溪  谷",type,23,Color("f4ce92"))
+	var signature:=HBoxContainer.new()
+	signature.add_theme_constant_override("separation",17)
+	v.add_child(signature)
+	var badge:=TextureRect.new()
+	badge.texture=load("res://field/emblem.png")
+	badge.custom_minimum_size=Vector2(94,94)
+	badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	signature.add_child(badge)
+	var typeblock:=VBoxContainer.new()
+	typeblock.alignment=BoxContainer.ALIGNMENT_CENTER
+	typeblock.add_theme_constant_override("separation",0)
+	signature.add_child(typeblock)
+	_boot_line(typeblock,"京  北  行  记",book,31,Color("ffdf9f"))
+	_boot_line(typeblock,"园 林 与 山 谷   /   "+str(ProjectSettings.get_setting("application/config/version","")),type,16,Color("cedecc"))
 	_boot_line(v,"海淀北部漫游",book,79,Color("fffcf1"))
-	_boot_line(v,"穿过村口的晒场，沿溪上山看云。",type,25,Color("f5f0e2"))
+	_boot_line(v,"沿长廊赏画，去湖边等一尾鱼。",type,25,Color("f5f0e2"))
 	var space:=Control.new()
 	space.custom_minimum_size=Vector2(.0,52.)
 	v.add_child(space)
@@ -512,7 +557,7 @@ func _show_boot() -> void:
 	progress.add_theme_stylebox_override("background",bg_style)
 	v.add_child(progress)
 	progress.value_changed.connect(func(amount:float):_boot_stamp.text="%d  %%"%int(amount))
-	var note:=_boot_line(bg,"芦雪潭     /     实机取景        01",type,18,Color("fcf6e1"))
+	var note:=_boot_line(bg,title+"     /     实机取景",type,18,Color("fcf6e1"))
 	note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	note.position-=Vector2(73.,48.)
 
@@ -588,6 +633,8 @@ func _input(event:InputEvent)->void:
 			if event is InputEventKey and event.pressed and not event.echo:
 				if event.keycode==KEY_ESCAPE or (event.keycode==KEY_M and not hud.book.findbox.has_focus()):
 					_set_bigmap(false)
+					get_viewport().set_input_as_handled()
+				elif not event.alt_pressed and not event.ctrl_pressed and not event.meta_pressed and hud.book.select_key(event.keycode):
 					get_viewport().set_input_as_handled()
 				elif event.keycode==KEY_F12:
 					_save_screenshot()
@@ -759,6 +806,7 @@ func preview_stop(kind:String,id:int)->void:
 		"shop":slot=98+id
 		"west":slot=101+id
 		"city":slot=113+id
+		"garden":slot=preload("res://scripts/palace_sites.gd").FIRST+id
 		"valley":slot=preload("res://scripts/ne_sites.gd").FIRST+id
 		"lake":slot=preload("res://scripts/lake_sites.gd").FIRST+id
 		"bookmark":slot=preload("res://scripts/scenery_index.gd").COUNT
@@ -781,7 +829,8 @@ func travel_from_map(slot:int)->void:
 	elif slot<113:world.west.arrive(slot-101)
 	elif slot<preload("res://scripts/lake_sites.gd").FIRST:preload("res://scripts/city_district.gd").arrive(life,slot-113)
 	elif slot<preload("res://scripts/ne_sites.gd").FIRST:life.lake.arrive(slot-preload("res://scripts/lake_sites.gd").FIRST)
-	else:preload("res://scripts/ne_sites.gd").arrive(life,slot-preload("res://scripts/ne_sites.gd").FIRST)
+	elif slot<preload("res://scripts/palace_sites.gd").FIRST:preload("res://scripts/ne_sites.gd").arrive(life,slot-preload("res://scripts/ne_sites.gd").FIRST)
+	else:preload("res://scripts/palace_sites.gd").arrive(life,slot-preload("res://scripts/palace_sites.gd").FIRST)
 	hud.book.entered(slot)
 
 
@@ -1264,6 +1313,7 @@ func _window_test()->void:
 			window_guard.lost()
 			_expect(get_tree().paused and Input.mouse_mode==Input.MOUSE_MODE_VISIBLE,"release input")
 			await _wait_frames(2)
+			_expect(Engine.max_fps<=6,"reduced background rendering")
 			window_guard.regained()
 			window_guard.resume()
 		_toggle_fullscreen()
@@ -1273,6 +1323,7 @@ func _window_test()->void:
 			window_guard.resume()
 		var cam:Camera3D=atlas.cam if atlas_open else player.camera
 		_expect(cam.current and cam.global_transform.is_finite(),"current camera")
+		_expect(Engine.max_fps==int(window_guard.rules.maxFps),"restored foreground rendering")
 		player.test_drive=Vector2(.2,.6)
 		await _wait_frames(9)
 		player.test_drive=Vector2.ZERO

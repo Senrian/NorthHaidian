@@ -2841,7 +2841,7 @@ func add_relief()->void:
 	plane.center_offset=Vector3(-1140.,0,-1060.)
 	var hills:=MeshInstance3D.new()
 	hills.name="WesternHills"
-	hills.mesh=plane
+	if "--legacy-render" in OS.get_cmdline_user_args():hills.mesh=plane
 	var material:=ShaderMaterial.new()
 	material.shader=load("res://shaders/west_hills.gdshader")
 	var dem:=Image.create_from_data(1001,2001,false,Image.FORMAT_RG8,FileAccess.get_file_as_bytes("res://assets/relief.bin"))
@@ -2853,6 +2853,7 @@ func add_relief()->void:
 	hills.custom_aabb=AABB(Vector3(-6800,-6,-6590),Vector3(11260,340,11060))
 	hills.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(hills)
+	if not hills.mesh:preload("res://scripts/landscape_lod.gd").relief(self,hills,material)
 
 func _build_mountains() -> void:
 	var city:=MeshInstance3D.new()

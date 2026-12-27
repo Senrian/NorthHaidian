@@ -1,4 +1,4 @@
-# 打开并构建山湖篇
+# 构建园林与山谷
 
 本次发布使用 Godot 4.8 stable。主场景是 [game/main.tscn](../game/main.tscn)。运行时无需 GitHub 登录和网络连接。安装包与附带说明可从 [Releases](https://github.com/Senrian/NorthHaidian/releases) 获取。
 
@@ -19,7 +19,7 @@
 
 3. 对照目录结构，确认 `game/assets/streets.scn`、`game/assets/west_land.bin` 与 `game/assets/scenery/115.bin` 都存在。资源包的 SHA-256 为 `0ae2d1940cd4b92c0630de7213098b85f04d8a536645ca6e863179afc6ee35a4`。
 4. 在 Godot 项目管理器导入 [game/project.godot](../game/project.godot)，等首次导入模型和贴图结束。按 F5 运行。Godot 会自行创建 .godot 缓存。完整导入耗用的磁盘空间和内存高于试玩包。
-5. 引擎保留“海淀北部漫游 · 湖畔小院”的应用目录名以兼容原存档，窗口标题会显示山湖篇。
+5. 引擎保留“海淀北部漫游 · 湖畔小院”的应用目录名以兼容原存档，窗口标题会显示园林与山谷和版本号。
 
 ## 程序入口
 
@@ -36,6 +36,10 @@
 | [game/shaders](../game/shaders) | 地形材质、植被、人物、玻璃与水面 |
 | [game/bake.gd](../game/bake.gd) | 将静态道路和城区保存为可复用的街景缓存 |
 
+### 新增场景与互动
+
+[山谷地图](../game/scripts/ne_sites.gd)与[园林地图](../game/scripts/palace_sites.gd)追加目的地，原 124 个 ID 沿用。园林在旧街景加载后由 [garden_restore](../game/scripts/garden_restore.gd) 清理旧碰撞和重复建筑，再由 [palace_district](../game/scripts/palace_district.gd) 加载新场景。钓鱼纪录单独写入本机的 angling-v1.json，测试模式只在内存中记录。
+
 ## 导出 macOS 通用版
 
 在 Mac 上安装 Godot 4.8 stable 和同版本官方 macOS 导出模板。在仓库根目录运行下列命令，脚本会在缺少资源目录时下载并核对共用的 v1.1.0 资源包。已有压缩包时，可通过环境变量 `ASSETS` 指向它。
@@ -44,7 +48,7 @@
 GODOT="/Applications/Godot.app/Contents/MacOS/Godot" bash tools/build-macos.sh
 ```
 
-脚本依次导入、导出、核对 arm64 和 x86_64 架构、执行本地签名、运行成包测试，并将程序、操作说明和素材署名一起压入 `dist/NorthHaidian-v1.2.0-macOS-Universal.zip`。本地签名未经过 Apple 公证。归档同目录包含 SHA-256 文件。
+脚本依次导入、导出、核对 arm64 和 x86_64 架构、执行本地签名、运行成包测试，并将程序、操作说明和素材署名一起压入 `dist/NorthHaidian-v1.3.0-macOS-Universal.zip`。本地签名未经过 Apple 公证。归档同目录包含 SHA-256 文件。
 
 Windows 使用 Vulkan 与 Forward+。Mac 默认使用 Metal 的 Forward Mobile 路径，保留水面倒影、阴影和植被分级。若要比较体积雾和屏幕空间效果，使用引擎参数 `--rendering-method forward_plus`，放在分隔符 `--` 之前。首次编译耗时可能较长。实机采样可在图形巡览参数末尾加 `--lake-bench --frames=60`，读取日志中的 `LakeBench` 行。帧间隔中位数和第 95 百分位按真实时钟计算。
 
@@ -86,7 +90,18 @@ Set-Location .\game
 & $engine -- --shots=../dist/checks/photos --city-test --postcard --street --retail --stats
 ```
 
-最后一项需要图形窗口。用 `-- --shots=../dist/checks/tarn --lake --lake-test --balanced --stats` 可拍摄码头和计时赛的实机画面。默认进入山湖地图。可以通过 `-- --west` 进入西山页面，`-- --city` 打开商场，`-- --places` 回到湖畔小院行记，`-- --safe --west` 以轻量窗口进入西山。控制台下用 `--` 隔开引擎参数与游戏参数。
+最后一项需要图形窗口。用 `-- --shots=../dist/checks/tarn --lake --lake-test --balanced --stats` 可拍摄码头和计时赛的实机画面。默认进入槐溪村地图。用 `-- --summer` 直达长廊，`-- --ruins` 前往大水法，`-- --taiwoo`、`-- --haituo`、`-- --fish`、`-- --lake` 分别打开太舞、海坨、钓鱼和山湖地图。可以通过 `-- --west` 进入西山页面，`-- --city` 打开商场，`-- --places` 回到湖畔小院行记，`-- --safe --west` 以轻量窗口进入西山。控制台下用 `--` 隔开引擎参数与游戏参数。
+
+### 山谷、园林与长时间测试
+
+在 game 目录中运行以下 PowerShell 命令。最后一项按真实时间运行，途中检查步道往返、缆车、画舫、离开再切回窗口、地图和垂钓。若需要提前结束，可在其截图目录中新建 finish.txt。测试记录与个人存档分开。
+
+```powershell
+& $engine --headless --script ../tools/check_angling.gd
+& $engine --headless --fixed-fps 60 -- --shots=../dist/checks/valley --valley --valley-test --fish-book
+& $engine --headless --fixed-fps 60 -- --shots=../dist/checks/gardens --summer --gardens-test
+& $engine --headless --max-fps 18 -- --shots=../dist/checks/soak --valley --travel-soak=1 --pace=18
+```
 
 ## 地形与素材
 

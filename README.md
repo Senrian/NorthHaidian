@@ -1,20 +1,28 @@
 <div align="center">
 
-# 海淀北部漫游 · 山湖篇
+# 海淀北部漫游 · 园林与山谷
 
-**天黑前推开东湾的水闸，沿着钟声划到北岸。等三处灯都亮了，就去湖心点最后一盏。**
+**坐画舫看万寿山，去溪谷听水，到海坨草甸等日落。**
 
 macOS 通用版　 /　Windows x64　 /　简体中文　 /　离线单人探索　 /　Godot 4.8
 
-[下载游戏](https://github.com/Senrian/NorthHaidian/releases)　 ·　[操作说明](docs/controls.txt)　 ·　[查看源代码](game/)　 ·　[还原资源并构建](docs/build.md)
+[已发布的版本](https://github.com/Senrian/NorthHaidian/releases)　 ·　[操作说明](docs/controls.txt)　 ·　[查看源代码](game/)　 ·　[还原资源并构建](docs/build.md)
 
 [![芦雪潭的傍晚](media/tarn-sunset.jpg)](media/tarn-sunset.jpg)
 
 </div>
 
-**第一次游玩**　完整解压，Mac 打开 `NorthHaidian.app`，Windows 运行 `HaidianField.exe`。在「山湖」地图点「前往这里」，从南埠船行出发。游戏会沿用本机的湖畔小院存档。Mac 版采用本地签名，未经 Apple 公证。
+**本地开发版 v1.3.0-local.2**　Windows 运行 `HaidianField.exe`，点「前往这里」进入槐溪村。按 **M** 预览和选择目的地。沿用本机的湖畔小院存档。已发布的版本与本地开发版分开维护。
 
 **第一次打开源码**　主场景是 [main.tscn](game/main.tscn)。两平台共用 [v1.1.0 资源包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-assets.zip)。[构建说明](docs/build.md) 包含还原、导出与测试命令。
+
+## 从地形和水路开始
+
+- **园林**　长廊、排云殿和佛香阁之间可以连着走。到东堤乘画舫看十七孔桥。圆明园可以在黄花阵点莲花灯、在含经堂用透景图对齐石台，或从福海北岸坐船登岛。
+- **东北与山镇**　穿过槐溪村的果棚和晒场，在听泉桥边看瀑布。太舞有往返缆车，海坨山有从湖畔折上山脊的草甸山道。靠近步道按 **Enter** 上山，**Shift + Enter** 返回。
+- **水边垂钓**　按 **M** 选「钓鱼」，在钓位按 **E** 入座。空格抛竿，沉漂后再按住收线，张力高时松手。离座后按 **I** 翻「鱼谱」，可查个人最长纪录和三处钓点。
+
+游戏使用缩尺地图，山村、部分山路和游船线路为游玩设计。详见[实景参考与原创资源](docs/garden-art.md)。
 
 ## 从南埠借一条船
 
@@ -52,7 +60,7 @@ macOS 通用版　 /　Windows x64　 /　简体中文　 /　离线单人探索
 | **小满山茶** | **街边花店** |
 | [![柜台热茶](media/west-tea.jpg)](media/west-tea.jpg) | [![街上的花店](media/west-florist.jpg)](media/west-florist.jpg) |
 
-地图有 **124 个固定条目**，包含 5 个新码头和 3 条骑行挑战。行人沿用五种人物模型，服装、随身物品和动作有变化。人多时偶尔重叠。山路与三处商场是创作场景。[街区资料和素材来源](docs/credits/西山篇与街区.md)
+地图有 **160 个固定条目**，园林分类中有 30 个落点。行人沿用五种人物模型，服装、随身物品和动作有变化。人多时偶尔重叠。山路与三处商场是创作场景。[街区资料和素材来源](docs/credits/西山篇与街区.md)
 
 ## 在京北住下来
 

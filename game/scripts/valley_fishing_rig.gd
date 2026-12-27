@@ -1,20 +1,28 @@
 extends Node3D
+signal water_contact(landing:bool)
+const Fish=preload("res://scripts/valley_fishing_model.gd")
+const SEGMENTS:=18
+const SECTION:=2.52/SEGMENTS
+const PALETTE:=["aeb099","949765","e49750","8ab2b8","aeb39c","736857","afc2c9","bc8e52","92804a"]
 var level:=0.
 var lateral:=0.
 var species:=0
 var float_pos:=Vector3.ZERO
 var hand=preload("res://scripts/oarsman.gd").new()
 var rack_nodes:Array=[]
-var rods:Array=[]
+var rods:Array[MeshInstance3D]=[]
 var reel:MeshInstance3D
 var spool_angle:=0.
-var droplets:Array=[]
+var spray=preload("res://scripts/valley_fishing_spray.gd").new()
 var handle:MeshInstance3D
 var bob:MeshInstance3D
 var wire:=ImmediateMesh.new()
 var wire_node:=MeshInstance3D.new()
-var rings:Array=[]
-var ring_i:=0
+var _guides:=PackedVector3Array()
+var _bend:=.128
+var _speed:=0.
+var _air:=false
+var _bank:Dictionary={}
 var lib:Dictionary
 var catch_node:MeshInstance3D
 var net:MeshInstance3D
@@ -24,7 +32,7 @@ var wave:=0.
 
 func prepare(h)->void:
 	lib=h.yard.mats.duplicate()
-	var colors={"brass":"ba8c4f","ebony":"191c1e","graphite":"273a3a","signal":"ff4719","ivory":"ffedce","mono":"d8dbcb","ripple":"d7e7db"}
+	var colors={"brass":"ba8c4f","ebony":"191c1e","graphite":"273a3a","signal":"ff4719","ivory":"ffedce","mono":"d8dbcb"}
 	for key in colors:
 		var m:=StandardMaterial3D.new()
 		m.albedo_color=Color(colors[key])
@@ -34,7 +42,8 @@ func prepare(h)->void:
 			m.emission_enabled=true
 			m.emission=m.albedo_color
 			m.emission_energy_multiplier=.61
-		if key in ["ripple","mono"]:
+		if key=="mono":
+			m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 			m.cull_mode=BaseMaterial3D.CULL_DISABLED
 			m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.albedo_color.a=.58
@@ -54,24 +63,18 @@ func prepare(h)->void:
 	g.cyl_between("brass",Vector3(.002,0,-.058),Vector3(.049,.022,-.077),.005)
 	g.blob("ebony",Vector3(.049,.022,-.079),Vector3(.013,.011,.028))
 	reel=g.commit(self,"Crank",false)
-	g=Geo.new(lib)
-	for j in 19:
-		var p:=Vector3(cos(2.4*j),.0,sin(2.4*j))*(.048+.011*j)
-		p.y=.075+.24*absf(sin(4.3*j))
-		g.blob("ripple",p,Vector3(.011,.019,.011),6,3)
-	for j in 3:
-		var mist:=MeshInstance3D.new()
-		mist.mesh=g.to_mesh() if j==0 else droplets[0].mesh
-		mist.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mist)
-		mist.hide()
-		droplets.append(mist)
-	for j in 10:
+	spray.prepare(self)
+	for j in SEGMENTS:
 		g=Geo.new(lib)
-		var r:=.0105-.00089*j
-		g.cyl_between("graphite",Vector3.ZERO,Vector3.FORWARD,r,12)
-		g.cyl_between("brass",Vector3(0,0,-.925),Vector3.FORWARD,r+.001)
-		g.torus("brass",r+.004,.0016,Vector3(0,-2.*r-.003,-.932),Basis(Vector3.RIGHT,PI*.5),12,5)
+		var r:=lerpf(.01055,.00206,j/(SEGMENTS-1.))
+		g.cyl_between("graphite",Vector3.ZERO,Vector3.FORWARD*(SECTION+.0006),r,12)
+		var eye:=Vector3.ZERO
+		if j in [2,5,8,10,12,14,16,17]:
+			eye=Vector3(0,-2.12*r-.0046,-SECTION+.005)
+			g.cyl_between("brass",Vector3(0,0,-SECTION+.012),Vector3.FORWARD*SECTION,r+.00093,12)
+			g.cyl_between("brass",eye+Vector3.UP*(r+.003),Vector3(0,0,-SECTION+.01),.00145,6)
+			g.torus("brass",r+.004,.00121,eye,Basis(Vector3.RIGHT,PI*.5),16,5)
+		_guides.append(eye)
 		rods.append(g.commit(self,"Carbon",false))
 	g=Geo.new(lib)
 	g.blob("signal",Vector3(0,.051,0),Vector3(.047,.084,.047),22,12)
@@ -81,14 +84,6 @@ func prepare(h)->void:
 	wire_node.mesh=wire
 	wire_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(wire_node)
-	for j in 7:
-		g=Geo.new(lib)
-		for k in 3:
-			g.torus("ripple",1.-.226*k,.013-.003*k,Vector3.ZERO,Basis.IDENTITY,56,4)
-		var ring:=g.commit(self,"Ring",false)
-		ring.material_override=lib.ripple.duplicate()
-		ring.hide()
-		rings.append(ring)
 
 func rack(parent:Node3D,h,pt:Vector3,i:int)->void:
 	var board:=Node3D.new()
@@ -109,83 +104,121 @@ func rack(parent:Node3D,h,pt:Vector3,i:int)->void:
 	rack_nodes.append(board)
 
 func burst(strength:=1.)->void:
-	var r=rings[ring_i]
-	ring_i=(ring_i+1)%rings.size()
-	r.position=float_pos+Vector3.UP*.029
-	r.scale=Vector3(.12,.7,.12)
-	r.set_meta("age",0.)
-	r.set_meta("power",strength)
-	r.show()
-	if strength>.9:
-		var drops=droplets[ring_i%3]
-		drops.set_meta("age",0.)
-		drops.position=float_pos
-		drops.rotation.y=ring_i*2.726
-		drops.scale=Vector3.ONE*.08
-		drops.show()
+	if not _air:spray.burst(float_pos,strength)
 
 func reset_fish()->void:
+	_air=false
 	if catch_node:
 		catch_node.queue_free()
 		catch_node=null
 
 func reset()->void:
 	for n in rack_nodes:n.show()
-	for r in rings:r.hide()
-	for drops in droplets:drops.hide()
+	spray.reset()
 	reset_fish()
+	_bend=.128
+	_speed=0.
+	wave=0.
 
 func catch_fish(cm:float,depth:float)->void:
-	reset_fish()
-	var skin:=ShaderMaterial.new()
-	skin.shader=preload("res://scripts/valley_fishing_skin.gdshader")
-	var pigment:=Color(["88938b","88946c","e49750","7ea6a8","9b9e84","736857","a2b6bd","bb8a47","847d4a"][species])
-	skin.set_shader_parameter("pigment",pigment)
-	skin.set_shader_parameter("depth",depth)
-	skin.set_shader_parameter("family",species)
-	lib.skin=skin
-	var g:=Geo.new(lib)
-	g.blob("skin",Vector3(-.087,0,0),Vector3(.416,depth*.5,.102),56,30)
-	g.blob("skin",Vector3(.254,0,0),Vector3(.128,.061,.048),28)
-	for side in [-1.,1.]:
-		var eye:=Vector3(-.386,.024,side*.071)
-		g.blob("brass",eye,Vector3.ONE*.027,24)
-		g.blob("ebony",eye+Vector3(0,0,.011*side),Vector3.ONE*.021,24)
-		g.blob("ivory",eye+Vector3(-.006,.007,.029*side),Vector3.ONE*.004)
-		g.blob("skin",Vector3(-.299,0,side*.051),Vector3(.079,depth*.343,.045),22)
-		if side>0.:
-			g.blob("graphite",Vector3(-.492,-.013,0),Vector3(.016,.006,.036))
-		if species in [2,5,7]:
-			var p:=Vector3(-.486,-.014,side*.021)
-			var q:=Vector3(-.541,-.061,side*.063)
-			g.cyl_between("skin",p,q,.003)
-			g.cyl_between("skin",q,q+Vector3(.015,-.049,side*.014),.002)
-		for j in 13:
-			var t:=j/12.
-			var c:="skin"
-			g.cyl_between(c,Vector3(.309,side*.027,0),Vector3(.421+.084*t,side*(.006+.139*t),0),.009)
-			g.cyl_between(c,Vector3(-.239,-.017,side*.104),Vector3(-.163+.107*t,-.094,side*.134),.007)
-			g.cyl_between(c,Vector3(-.1+.164*t,depth*.426,0),Vector3(-.044+.144*t,depth*.49+.059*(1.-t),0),.007)
-	catch_node=g.commit(self,"Catch",false)
-	catch_node.scale=Vector3.ONE*(.48+cm*.005)
+	# Reuse the fighting fish as it enters the landing net.
+	if not catch_node:
+		if not _bank.has(species):
+			_bank[species]=Fish.new().build(species,depth)
+		var skin:=ShaderMaterial.new()
+		skin.shader=preload("res://scripts/valley_fishing_skin.gdshader")
+		skin.set_shader_parameter("pigment",Color(PALETTE[species]))
+		skin.set_shader_parameter("markings",fmod(cm*.6731,TAU))
+		skin.set_shader_parameter("depth",depth)
+		skin.set_shader_parameter("family",species)
+		lib.skin=skin
+		catch_node=MeshInstance3D.new()
+		catch_node.name="Catch"
+		catch_node.mesh=_bank[species]
+		catch_node.material_override=skin
+		catch_node.extra_cull_margin=.21
+		catch_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(catch_node)
+	catch_node.scale=Vector3.ONE*minf(.728,.494+cm*.00458)
+	catch_node.visible=true
+
+func _swim(dt:float,a:float,effort:float)->void:
+	wave+=dt*(6.32+19.73*effort)
+	lib.skin.set_shader_parameter("wiggle",wave)
+	lib.skin.set_shader_parameter("beat",a)
+	lib.skin.set_shader_parameter("effort",effort)
+
+func _fight(f,tip:Vector3,dt:float)->Vector3:
+	if not catch_node:catch_fish(f.length_cm,f.fish[3])
+	var t:float=f.timer
+	var angle:=2.42*t+.85
+	var vx:=cos(angle)*2.42-.43*sin(t*5.9)
+	float_pos.x+=sin(angle)*minf(1.09,f.distance_left*.277)*smoothstep(0.,.278,t)+.09*cos(t*5.9)
+	var phase:=fmod(maxf(0.,t-.308),1.846+.067*float(species%3))
+	var duration:=.712 if t<1.1 else .581
+	var jump:bool=t>=.308 and phase<duration and f.distance_left>1.91
+	var arc:=phase/duration
+	var high:=4.905*phase*(duration-phase) if jump else -.123+.058*sin(t*15.2)
+	var drift:=Vector3(vx,0.,1.14 if f.held else -.34)
+	if jump!=_air:
+		_air=jump
+		water_contact.emit(not jump)
+		spray.burst(float_pos,1.61 if jump else 1.88,drift)
+	var effort:=.819+.27*sin(t*9.1)+(.36 if jump else .0)
+	_swim(dt,f.clock,effort)
+	var size:float=clampf(.258+f.length_cm*.0086,.359,.656)
+	var heading:=atan2(.41,-vx)
+	var bank:=.49*sin(wave*.7)+.264*cos(t*7.)
+	var pitch:=.146*sin(wave*.49)
+	if jump:pitch+=(arc-.5)*1.84
+	var basis0:=Basis(Vector3.UP,heading)*Basis(Vector3.BACK,pitch)*Basis(Vector3.RIGHT,bank)
+	catch_node.transform=Transform3D(basis0.scaled(Vector3.ONE*size),float_pos+Vector3.UP*high)
+	# The leader runs to the fish's jaw. The float rolls onto its side
+	# along the line when the fish clears the water.
+	var mouth:=catch_node.transform*Vector3(-.497,-.009,0.)
+	var line:=mouth.direction_to(tip)
+	bob.position=mouth+line*.476
+	bob.quaternion=Quaternion(Vector3.UP,line)
+	bob.scale=Vector3.ONE*.718
+	return mouth
+
+func _float(f,tip:Vector3,cast:float,dt:float)->Vector3:
+	var s:int=f.state
+	var t:float=f.timer
+	var a:float=f.clock
+	var end:=tip-Vector3.UP*(.649+.04*sin(a*3.))+Vector3.RIGHT*.092*sin(3.*a)
+	var swivel:=.052*sin(5.*a)
+	if s==1:
+		end=end.lerp(Vector3(lateral,level,-f.cast_range),t/.855)+Vector3.UP*.73*cast
+		swivel+=cast*.746
+	elif s>=2 and s<=4:
+		float_pos=Vector3(lateral,level,-f.distance_left)
+		if s==4:return _fight(f,tip,dt)
+		var lift:=.015*sin(5.*a)+.008*sin(8.8*a)
+		if s==2:
+			var left:float=f.delay-t
+			var nibble:=smoothstep(.0,.42,.84-left)*pow(maxf(.0,cos(18.5*left)),3.)
+			lift-=.106*nibble
+			swivel+=.327*nibble
+		else:
+			var dart:=smoothstep(.0,.128,t)
+			float_pos.x+=.211*dart+.079*sin(t*17.4)
+			lift-=dart*(.371+.042*sin(t*18.2))-.115*exp(-5.*t)*sin(34.*t)
+			swivel+=dart*(.514+.278*sin(22.1*t))
+		end=float_pos+Vector3.UP*lift
+	bob.position=end
+	bob.rotation=Vector3(0.,0.,swivel)
+	bob.scale=Vector3.ONE
+	return bob.transform*Vector3(0.,.126,0.)
+
+func _line(p:Vector3,r:float)->void:
+	var width:=Vector3.RIGHT*r
+	wire.surface_add_vertex(p-width)
+	wire.surface_add_vertex(p+width)
 
 func animate(f,dt:float)->void:
 	rack_nodes[f.site].hide()
-	for r in rings:
-		if not r.visible:continue
-		var age:float=r.get_meta("age")+dt
-		r.set_meta("age",age)
-		r.material_override.albedo_color.a=.76*(1.-smoothstep(.15,1.31,age))
-		r.scale.x=.072+age*r.get_meta("power")*.83
-		r.scale.z=r.scale.x*.936
-		if age>=1.31:r.hide()
-	for drops in droplets:
-		if not drops.visible:continue
-		var age:float=drops.get_meta("age")+dt
-		drops.set_meta("age",age)
-		drops.scale=Vector3(1.+age*4.,.1+age*10.,1.+age*4.)
-		drops.position.y=level-4.9*age*age
-		if age>.678:drops.hide()
+	spray.step(dt,level)
 	var t:float=f.timer
 	var s:int=f.state
 	var a:float=f.clock
@@ -201,35 +234,45 @@ func animate(f,dt:float)->void:
 	net.hide()
 	var cast:=sin(PI*t/.855) if s==1 else .0
 	var load:float=f.tension if s==4 else .0
-	var power:=.107+cast*.37+.337*load+.012*sin(a*2.)
-	var yaw:=PI*.5+.127+.067*sin(a*3.)*load
-	var grip:=Vector3(.191,.992+.023*cast+.004*cos(2.24*a),.065)
+	var surge:=smoothstep(.21,.88,sin(3.77*t+.4*sin(t*1.23))) if s==4 else 0.
+	var kick:=sin(15.52*t)*exp(-5.8*t) if s==4 else .0
+	var bite:=.144+.109*sin(t*18.7) if s==3 else .0
+	var draw:=.128+.935*load+.138*surge+.113*load*sin(t*29.4)+bite+.341*kick
+	# Damped second-order rod response. Substeps keep the tip stable on
+	# slow frames, and release the stored bend after a line break.
+	var steps:=maxi(1,ceili(dt*120.))
+	var h:=dt/steps
+	for j in steps:
+		_speed+=h*(356.*(draw-_bend)-18.7*_speed)
+		_bend+=_speed*h
+	var power:=.107+cast*.37+.419*load+.018*sin(a*2.)+.14*kick+.039*surge-.148*bite
+	var yaw:=PI*.5+.127+.086*sin(a*3.)*load+.046*load*sin(t*11.2)
+	var grip:=Vector3(.191,.992+.023*cast+.004*cos(2.24*a)+.043*kick,.065)
 	handle.transform=Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.BACK,power),grip)
 	if s==4:
-		spool_angle+=dt*(10.6 if f.held else -1.15)
+		spool_angle+=dt*((12.62-4.13*load) if f.held else -1.15-1.82*surge)
 	reel.transform=handle.transform*Transform3D(Basis(Vector3.BACK,spool_angle),Vector3(.09,-.079,0.))
 	hand.pose(handle.basis,grip,a,.02)
-	var tip:=grip+handle.basis.x*.19
-	for j in 10:
-		rods[j].transform=Transform3D(Basis(Vector3.UP,yaw-PI*.5)*Basis(Vector3.RIGHT,power-(.14+.67*load)*pow(j*.108,1.88)),tip)
-		rods[j].scale.z=.252
-		tip-=rods[j].basis.z
-	var end:=tip-Vector3.UP*(.649+.04*sin(a*3.))+Vector3.RIGHT*.092*sin(3.*a)
-	if s==1:
-		end=end.lerp(Vector3(lateral,level,-f.cast_range),t/.855)+Vector3.UP*.73*cast
-	elif s>=2 and s<=4:
-		float_pos=Vector3(lateral,level,-f.distance_left)
-		if s==4:float_pos.x+=sin(t*2.7)*minf(1.34,f.distance_left*.251)
-		end=float_pos+Vector3.UP*(.017*sin(5.*a)-(.334 if s in [3,4] else 0.))
-	bob.position=end
-	bob.rotation.z=.052*sin(5.*a)+.258*load
+	var base:=grip+handle.basis.x*.19
 	wire.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP,lib.mono)
-	for j in 25:
+	_line(handle.transform*Vector3(.145,-.071,0.),.00058)
+	var tip:=base
+	for j in SEGMENTS:
+		var u:=(j+.5)/SEGMENTS
+		var turn:=yaw-PI*.5-.064*u*u*load*sin(t*12.)
+		var arc:=power-_bend*pow(u,1.72)
+		var b:=Basis(Vector3.UP,turn)*Basis(Vector3.RIGHT,arc)
+		var rod:=rods[j]
+		rod.transform=Transform3D(b,base)
+		if _guides[j]!=Vector3.ZERO:
+			tip=rod.transform*_guides[j]
+			_line(tip,.00062+.00079*u)
+		base-=b.z*SECTION
+	var end:=_float(f,tip,cast,dt)
+	for j in range(1,25):
 		var u:=j/24.
-		var pt:=tip.lerp(end+Vector3.UP*.126,u)-Vector3.UP*sin(PI*u)*(.014 if s==4 else .097)
-		var wid:=Vector3.RIGHT*(.0013+.0025*u)
-		wire.surface_add_vertex(pt-wid)
-		wire.surface_add_vertex(pt+wid)
+		var pt:=tip.lerp(end,u)-Vector3.UP*sin(PI*u)*(.034*(1.-load) if s==4 else .097)
+		_line(pt,.00141+.00243*u)
 	wire.surface_end()
 
 func _netpoint(phi:float,u:float)->Vector3:
@@ -271,11 +314,14 @@ func _release(s:int,t:float,a:float,dt:float)->void:
 	var z:=x.cross(Vector3.UP).normalized()
 	hand.pose(Basis(x,z.cross(x),z),origin+net_grip,a,.0)
 	if not catch_node:return
-	var agitation:=.29+smoothstep(.36,.89,cos(2.9*a))
-	wave+=dt*(8.3+18.4*agitation)
-	lib.skin.set_shader_parameter("wiggle",wave)
+	var flutter:=pow(maxf(.0,cos(3.91*a+.61*sin(5.7*a))),3.)
+	var agitation:=.227+.77*flutter+.61*exp(-3.2*t)+u*.39
+	_swim(dt,a,agitation)
 	catch_node.visible=u<1.
-	var q:=origin+Vector3(.0,.009*sin(wave*.47),-.064)
-	q.y+=.45*sin(PI*u)
-	catch_node.position=q.lerp(Vector3(0.,level,-2.7),u*u)
-	catch_node.rotation=Vector3(.078*sin(a*3.),.071*sin(wave)-1.2*u,.027*sin(wave*.47)+u*.26)
+	var q:=origin+Vector3(.004*cos(wave*.47),.005*sin(wave*.47),-.033)
+	q.y+=.452*sin(PI*u)
+	catch_node.position=q.lerp(Vector3(0.,level-.127,-2.7),u*u)
+	var turn:=-.036+.062*sin(wave*.7)-1.31*u
+	var roll:=.079+.083*sin(a*3.)+.097*agitation*sin(wave*.81)
+	var pitch:=.034*sin(wave*.47)+u*.52
+	catch_node.rotation=Vector3(roll,turn,pitch)

@@ -1,6 +1,6 @@
 param(
     [string]$Executable = (Join-Path $PSScriptRoot '..\dist\HaidianField.exe'),
-    [ValidateSet('Map','Stores','Trail','Lake')][string[]]$Cases = @('Map','Stores','Trail','Lake'),
+    [ValidateSet('Map','Stores','Trail','Lake','Valley','Palaces')][string[]]$Cases = @('Map','Stores','Trail','Lake','Valley','Palaces'),
     [string]$LogDirectory = (Join-Path $PSScriptRoot '..\dist\checks')
 )
 $ErrorActionPreference = 'Stop'
@@ -10,7 +10,9 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $output = (New-Item -ItemType Directory -Force -Path (Join-Path $LogDirectory $stamp)).FullName
 $tests = @{
     Lake = @('--lake --lake-test --drive', '\[LakeCheck\].*errors \[\]')
-    Map = @('--map-test', '\[MapCheck\] 125 sites,.*failures \[\]')
+    Map = @('--map-test', '\[MapCheck\] 161 sites,.*failures \[\]')
+    Valley = @('--valley-test --valley --fish-book', '\[Highlands\] failures \[\]')
+    Palaces = @('--gardens-test --summer', '\[Garden\] failures \[\]')
     Stores = @('--city-test --mall-walk', '\[Street\] done \[\]')
     Trail = @('--west-test', '\[West\] failures \[\]')
 }

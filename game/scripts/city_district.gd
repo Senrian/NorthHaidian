@@ -17,6 +17,7 @@ static func install(h)->void:
  _market(shoppers)
  _arcade(shoppers)
  if h.world.north:
+  preload("res://scripts/garden_walkers.gd").install(h,shoppers)
   shoppers.add_route(PackedVector3Array([Vector3(-1025.2,96.035,-9633),Vector3(-1025.2,96.035,-9726)]),5,.65)
   shoppers.add_route(PackedVector3Array([Vector3(-1070,96.03,-9681),Vector3(-978,96.03,-9681)]),5,.64)
   for item in [[-1044.,-9692.,1.],[-1006.,-9668.,-.36],[-1017.,-9686.5,2.12]]:

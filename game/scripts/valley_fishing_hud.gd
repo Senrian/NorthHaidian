@@ -65,14 +65,14 @@ func _draw()->void:
 		5:
 			line="%s      %.1f 厘米"%[f.fish[0],f.length_cm]
 			tone=GOLD
-			hint="空格  /  左键    放回水中"
+			hint=f.observation+"    ·    空格  /  左键    放回水中"
 		6:
 			line=f.reason
 			tone=RED
 			hint="空格  /  左键    重新抛竿"
 		7:
 			line="游回水里了"
-			hint="本次最长   %.1f 厘米"%f.best
+			hint="本次最长  %.1f 厘米    ·    离座后按 I 查看鱼谱"%f.best
 			tone=LEAF
 	if s in [2,3,4]:
 		var point:Vector3=f.rig.to_global(f.rig.float_pos)

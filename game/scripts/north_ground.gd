@@ -23,11 +23,21 @@ func _init_valley()->void:
 	var mask:=f.get_buffer(f.get_32()).decompress(3712*2384*2,FileAccess.COMPRESSION_DEFLATE)
 	f.close()
 	valley_map=Image.create_from_data(3712,2384,false,Image.FORMAT_RG8,mask)
+	# The upper station overhangs the level part of the old hillside.
+	# Block both canopy batches and near-field scrub on the two platforms.
+	for area:Rect2i in [Rect2i(-2823,-8938,23,19),Rect2i(-3051,-8941,76,59),Rect2i(-2512,-8935,41,46)]:
+		for j in range(area.position.y,area.end.y):
+			for i in range(area.position.x,area.end.x):
+				var p:=Vector2i(i,j)-Vector2i(VALLEY.position)
+				var tint:=valley_map.get_pixelv(p)
+				tint.g=1.
+				valley_map.set_pixelv(p,tint)
 	valley_tex=ImageTexture.create_from_image(valley_map)
 	var offset:=Vector2i((VALLEY.position-ORIGIN)/STEP)
 	for row in 597:
 		var start:=((row+offset.y)*GRID.x+offset.x)*4
 		for col in 929:grid.encode_u16(start+4*col,levels.decode_u16((row*929+col)*2))
+	preload("res://scripts/alpine_ridges_height.gd").apply_heights(self)
 
 func valley_distance(p:Vector2)->float:
 	if not VALLEY.has_point(p):return 1000.

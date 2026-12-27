@@ -298,7 +298,7 @@ func bag(page:=0,msg:="")->void:
  tab=page
  _layout("京 北 行 记     /     日 常","随身行囊",false)
  var r:=_row()
- for j in 4:_btn(r,["背包","差事","账本","山湖"][j],bag.bind(j,""),j==page)
+ for j in 5:_btn(r,["背包","差事","账本","山湖","鱼谱"][j],bag.bind(j,""),j==page)
  if not msg.is_empty():_info(msg,GOLD,18,42.)
  if page==0:
   var g:=GridContainer.new()
@@ -328,6 +328,9 @@ func bag(page:=0,msg:="")->void:
   _info("采集地   /   同一处约三分半后可以再来",GOLD,17,30.)
   for site in [["林间夕照    ·    松果、野菊和林菇",70],["稻田小径    ·    山苹果和野菊",72],["石隙山泉    ·    松果和林菇",96]]:
    _btn(_row(),site[0],_preview.bind(site[1]))
+ elif page==4:
+  _fish_page()
+  return
  elif page==3:
   _info(h.lake.status(),GOLD,18,38.)
   var row:=_row()
@@ -350,6 +353,44 @@ func bag(page:=0,msg:="")->void:
  var nav:=_row()
  for i in 3:_btn(nav,Ledger.SHOPS[i],_preview.bind(98+i))
  if a.blocked:_info("账本无法读取。已保留原文件，本次暂时不能交易。",REFUSAL,16,48.)
+
+func _fish_map(site:int)->void:
+ h.close()
+ h.main.preview_stop("valley",preload("res://scripts/ne_sites.gd").FISH+site)
+
+func _fish_page()->void:
+ var diary=h.fishing.journal
+ var top:=_row()
+ _label(top,"水边见闻    /    已见 %d 种    共 %d 尾"%[diary.rows.size(),diary.total()],17,GOLD)
+ top.add_child(h.hud._spacer())
+ _label(top,"图中标注个人最长纪录",16,MINT)
+ for site in 3:
+  var head:=_row()
+  _label(head,h.fishing.NAMES[site],20,WHITE,true)
+  head.add_child(h.hud._spacer())
+  _btn(head,"查看钓位   →",_fish_map.bind(site),false,false)
+  var row:=_row()
+  for slot in 3:
+   var id:=site*3+slot
+   var seen:Array=diary.rows.get(str(id),[])
+   var frame:=PanelContainer.new()
+   frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+   frame.add_theme_stylebox_override("panel",h.hud._sb(Color("1a3430"),6,Color("304d42"),1,7.,7.))
+   row.add_child(frame)
+   var entry:=HBoxContainer.new()
+   frame.add_child(entry)
+   var drawing:=preload("res://scripts/fish_portrait.gd").new()
+   drawing.configure(id,not seen.is_empty())
+   entry.add_child(drawing)
+   var title:=VBoxContainer.new()
+   entry.add_child(title)
+   var label:String=h.fishing.SHOALS[site][slot][0]
+   _label(title,label,17,WHITE if not seen.is_empty() else MINT)
+   _label(title,"%.1f 厘米"%(float(seen[1])*.1) if not seen.is_empty() else "未遇见",15,GOLD if not seen.is_empty() else Color("92afa5"))
+   if not seen.is_empty():frame.tooltip_text="%s  ·  共 %d 尾  ·  最长 %.1f 厘米"%[label,seen[0],float(seen[1])*.1]
+ _line()
+ if not diary.synced:_info("暂时无法保存鱼谱。已保留原文件，新观察只在本次游玩中显示。",REFUSAL,16,34.)
+ else:_info("到钓位按 E 坐下。空格抛竿，沉漂后再按住收线，张力高时松开。",MINT,16,34.)
 
 func _eat(i:int)->void:
  var text:String=a.eat(i,n.now())

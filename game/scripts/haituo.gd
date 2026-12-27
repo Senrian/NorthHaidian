@@ -192,6 +192,9 @@ func _basin()->void:
 	turf.visibility_range_end=605.
 	add_child(turf)
 	var deck:=Geo.new({"pool":water})
+	var shoreline:=PackedVector2Array()
+	for i in 96:shoreline.append(Vector2(O.x,O.z)+_edge(TAU*i/96.,.973))
+	h.world.map_data.haituo=shoreline
 	var boundary:=PackedVector3Array()
 	for i in 320:
 		var a:=TAU*i/320.

@@ -7,7 +7,8 @@ const West=preload("res://scripts/west_sites.gd")
 const City=preload("res://scripts/city_district.gd")
 const Lake=preload("res://scripts/lake_sites.gd")
 const Valley=preload("res://scripts/ne_sites.gd")
-const COUNT=Valley.FIRST+18
+const Palace=preload("res://scripts/palace_sites.gd")
+const COUNT=Palace.FIRST+18
 const TOPICS:=[
  "gate","house","camera","house","house","water","house","bird","tree","house","house","house","gate","bike",
  "gate","wall","wall","wall","tree","house","wall","tree","water","train","house","house","gate","water","gate","water","peak",
@@ -55,7 +56,13 @@ static func build(h)->Array:
   if i==41:brief="在望京楼旁按回车上楼观景"
   if i in [50,51,52,53,68,69]:brief="靠近城墙步道按回车，可沿路游览"
   if i in [59,60]:brief="Ctrl + E 骑车　·　回车沿路骑行"
-  results.append(record(TOPICS[i],"地标",lm.name,lm.pos,lm.desc,brief,i,region(i)))
+  var garden:=region(i) in ["圆明园","颐和园"]
+  if i in [14,28]:brief="靠近正门会自动开启　·　步行或骑车入园"
+  if i==15:brief="E 在观水法看石龛　·　沿两侧石阶上高台"
+  if i==18:brief="E 点亮莲花灯引路　·　沿迷宫登亭"
+  if i==29:brief="沿桥步行至南湖岛　·　E 在桥心看万寿山"
+  if i==30:brief="从排云殿两侧拾级而上　·　E 望湖"
+  results.append(record(TOPICS[i],"园林" if garden else "地标",lm.name,lm.pos,lm.desc,brief,i,region(i)))
  for i in 10:
   var r:Array=Routes.SCENES[i]
   results.append(record(ROAM_TYPES[i],"山水",r[1]+" · "+r[2],Vector2(r[3].x,r[3].z),r[7],r[8],70+i,minute(r[5])+"  "+Routes.CONDITIONS[r[6]]))
@@ -102,6 +109,12 @@ static func build(h)->Array:
   var pos:=Valley.landing(i)
   var item:=record(r[1],Valley.group(i),r[0],Vector2(pos.x,pos.z),r[4],r[5],Valley.FIRST+i,"自由漫游    ·    游戏内高度 %d 米"%roundi(pos.y))
   item.match+=(" 槐溪谷 槐溪村 东北部 乡村 农村 山区 乡野 山村 山路 徒步 " if i<Valley.TOWNS else " ")+r[6]
+  results.append(item)
+ for i in Palace.STOPS.size():
+  var r:Array=Palace.STOPS[i]
+  var pos:=Palace.landing(i)
+  var item:=record(r[1],"园林",r[0],Vector2(pos.x,pos.z),r[4],r[5],Palace.FIRST+i,r[6].get_slice(" ",0)+"  ·  园中漫步")
+  item.match+=" "+r[6]
   results.append(item)
  return results
 static func refresh_stop(rows:Array,m)->void:

@@ -1,5 +1,5 @@
 extends Node3D
-## A short, catch-and-release session. No save, inventory, or wallet writes.
+## Catch-and-release. The field journal never changes inventory or the wallet.
 const Rig=preload("res://scripts/valley_fishing_rig.gd")
 const FishingHUD=preload("res://scripts/valley_fishing_hud.gd")
 const NAMES:=["芦雪潭 · 南埠","石泉峡 · 听泉桥","玉湖 · 北渡"]
@@ -31,12 +31,16 @@ var cast_range:=0.
 var fish:Array=[]
 var length_cm:=0.
 var tally:=0
+var journal:=preload("res://scripts/angling_notes.gd").new()
+var species:=-1
+var observation:=""
 var best:=.0
 var reason:=""
 var rig:=Rig.new()
 var panel:=FishingHUD.new()
 var _rng:=RandomNumberGenerator.new()
 var _sound:=AudioStreamPlayer3D.new()
+var _ratchet=preload("res://scripts/valley_fishing_reel.gd").new()
 var _previous_focus:=-1
 var _pulse:=0.
 var _press:int=0
@@ -44,10 +48,14 @@ var _press:int=0
 func install(hub)->void:
 	h=hub
 	name="ValleyFishing"
+	journal.open("" if h.main._shot_mode or h.main._selftest else journal.FILE)
 	set_process(false)
 	_rng.randomize()
 	add_child(rig)
 	rig.prepare(h)
+	rig.handle.add_child(_ratchet)
+	_ratchet.setup()
+	rig.water_contact.connect(_jump_sound)
 	rig.hide()
 	h.ui.add_child(panel)
 	panel.install(self)
@@ -87,6 +95,7 @@ func start(i:int)->String:
 	return ""
 
 func _loose()->void:
+	_ratchet.stop()
 	held=false
 	_press=0
 
@@ -110,8 +119,19 @@ func _state(next:int)->void:
 	timer=0.
 	_pulse=0.
 
+func _jump_sound(landing:bool)->void:
+	if h.ambience.muted or h.acoustics.silent:return
+	var brook=h.get_node_or_null("Creek")
+	if not brook or brook.sprays.is_empty():return
+	# Keep visual water impacts independent of the fishing RNG.
+	_sound.stream=brook.sprays[(1 if landing else 0)%brook.sprays.size()].stream
+	_sound.position=rig.float_pos
+	_sound.pitch_scale=.88 if landing else 1.17
+	_sound.volume_db=-7.8 if landing else -11.4
+	_sound.play()
+
 func _splash(volume:float,pitch:float)->void:
-	rig.burst()
+	rig.burst(.78 if state==BITE else 1.)
 	var brook=h.get_node_or_null("Creek")
 	if not brook or brook.sprays.is_empty() or h.ambience.muted or h.acoustics.silent:return
 	_sound.stream=brook.sprays[_rng.randi_range(0,brook.sprays.size()-1)].stream
@@ -123,6 +143,7 @@ func _splash(volume:float,pitch:float)->void:
 func _cast()->void:
 	var n:=_rng.randf()
 	var slot:=0 if n<.529 else (1 if n<.891 else 2)
+	species=site*3+slot
 	fish=SHOALS[site][slot]
 	length_cm=snappedf(_rng.randf_range(fish[1],fish[2]),.1)
 	delay=_rng.randf_range(2.55,5.42)+.39*slot
@@ -149,6 +170,7 @@ func _strike()->void:
 			_loose()
 
 func _miss(message:String)->void:
+	rig.reset_fish()
 	reason=message
 	_state(LOST)
 	_loose()
@@ -234,6 +256,7 @@ func _step(dt:float)->void:
 			elif distance_left<=1.38:
 				tally+=1
 				best=maxf(best,length_cm)
+				observation=journal.record(species,length_cm)
 				_loose()
 				_state(LANDED)
 				rig.catch_fish(length_cm,fish[3])
@@ -249,6 +272,8 @@ func _step(dt:float)->void:
 	_show_scene(dt)
 
 func _show_scene(dt:float)->void:
+	var winding:bool=state==FIGHT and held and not h.ambience.muted and not h.acoustics.silent
+	_ratchet.turn(winding,tension)
 	rig.animate(self,dt)
 	panel.visible=h.hud.hud_root.visible and not h.busy_capture
 	if panel.visible:panel.queue_redraw()
@@ -268,6 +293,7 @@ func _tap()->void:
 
 ## Automatic acceptance for the command-line test suite. No permanent rewards.
 func verify(m)->void:
+	var start_count:=journal.total()
 	var old_seed:=_rng.state
 	_rng.seed=143126
 	for i in NAMES.size():
@@ -335,3 +361,15 @@ func verify(m)->void:
 		else:h.reset()
 		m._expect(not active and not h.seated and not panel.visible and cam.transform.is_equal_approx(was) and is_equal_approx(cam.fov,fov),"Fishing camera reset "+str(i))
 	_rng.state=old_seed
+	m._expect(journal.filename=="" and journal.total()==start_count+3,"angling log totals without player saves")
+	if "--fish-book" in OS.get_cmdline_user_args():
+		h.market.menu.bag(4)
+		await m._wait_frames(6)
+		m._expect(h.paper.get_global_rect().end.y<=m.get_viewport().get_visible_rect().size.y,"angling log fits")
+		await m._capture("angler")
+		h.close()
+		for j in 3:
+			h.market.menu._fish_map(j)
+			m._expect(h.hud.book.selected==139+j and h.hud.bigmap_visible,"angling log link "+str(j))
+			m._set_bigmap(false)
+		print("[Fishing] notebook ",journal.rows)

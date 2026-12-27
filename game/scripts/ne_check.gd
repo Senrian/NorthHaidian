@@ -10,6 +10,7 @@ const ACTIONS:=[
 	["ne_tea",Vector2(.24,1.53),141.13,"seat"],
 	["ne_scope",Vector2(.0,-1.45),226.14,"seat"],
 	["taiwoo_bell",Vector2(.0,1.43),108.16,"ringing"],
+	["taiwoo_scope",Vector2(-1.32,.0),239.91,"seat"],
 	["haituo_coffee",Vector2(-1.75,.0),115.24,"seat"],
 ]
 var headless:=false
@@ -88,7 +89,7 @@ func _directory(m)->void:
 	var end:=Sites.FIRST+Sites.STOPS.size()
 	m.preview_stop("valley",0)
 	m._expect(book.visible and book.selected==Sites.FIRST,"NE map opens on first station")
-	m._expect(Index.COUNT==end and book.rows.size()>=end,"NE map index and bookmark boundary")
+	m._expect(Index.Palace.FIRST==end and Index.COUNT>end and book.rows.size()>=end,"NE map index and bookmark boundary")
 	for group in ["东北","山镇","钓鱼"]:
 		var category:int=book.CATEGORIES.find(group)
 		m._expect(category>=0,"NE filter chip "+group)
@@ -142,6 +143,11 @@ func _station(m,i:int)->void:
 	m.life.ui.hide()
 	p.frozen=true
 	p.camera.fov=56.
+	if i==9 or i==10:
+		var start:=Vector3(-2472.,110.155,-8906.43) if i==9 else Vector3(-3003.5,240.1,-8924.12)
+		var end:=Vector3(-2492.,111.4,-8912.) if i==9 else Vector3(-2984.,241.67,-8923.45)
+		p.place_free(start,end,55.)
+		p.reset_physics_interpolation()
 	if i>=Sites.FISH:
 		# Frame the water over the rail, keeping the fishing marker in the foreground.
 		var dir:Vector3=m.life.fishing.DIRECTIONS[i-Sites.FISH]

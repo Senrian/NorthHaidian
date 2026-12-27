@@ -173,7 +173,7 @@ func _build_brand() -> void:
 	box.offset_bottom = 22.0
 	box.grow_horizontal = Control.GROW_DIRECTION_END
 	box.grow_vertical = Control.GROW_DIRECTION_END
-	box.add_child(_lbl("海淀北部漫游", "serif_bold", 30, TEXT, 8))
+	box.add_child(_lbl("都市漫记", "serif_bold", 30, TEXT, 8))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -546,7 +546,7 @@ func _build_splash() -> void:
 	v.add_theme_constant_override("separation", 8)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(v)
-	var big := _lbl("海淀北部漫游", "title", 104, Color(0.985, 0.955, 0.885), 16)
+	var big := _lbl("都市漫记", "title", 104, Color(0.985, 0.955, 0.885), 16)
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(big)
 	var sub := _lbl("百望山   ·   玉河   ·   沙河   ·   居庸关   ·   八达岭   ·   延庆", "serif_bold", 26, GOLD, 8)

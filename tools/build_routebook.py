@@ -36,7 +36,7 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>京北行记 · 园林与山谷</title>
+<title>都市漫记 · 北京海淀</title>
 <link rel="icon" href="资料/行记.png">
 <style>
 *{box-sizing:border-box}
@@ -81,12 +81,12 @@ button:hover{background:#335447}
 @media(max-width:780px){.tiles{grid-template-columns:repeat(2,1fr)}header{gap:.5em}header small{font-size:11px}
 nav{gap:.35em 1.4em;justify-content:flex-start}.hero>div{padding-bottom:2em}section{padding:2em 0}.nav,.buttons{font-size:14px;gap:.7em}}
 </style>
-<header id="top"><img src="资料/行记.png" alt=""><strong>京北行记</strong><small>海淀北部漫游　/　@VERSION@</small></header>
+<header id="top"><img src="资料/行记.png" alt=""><strong>都市漫记</strong><small>北京海淀　/　@VERSION@</small></header>
 <main>
 <div class="hero"><img src="资料/画册/00 十七孔桥.png" alt="夕照下的十七孔桥"><div>
 <small>十七孔桥　/　游戏实景</small><h1>园林与山谷</h1>从昆明湖上的最后一班画舫，到海坨山的第一缕晨光。</div></div>
 <nav aria-label="路线">@NAV@</nav>
-<div class="notes"><strong>开始漫游</strong>　双击同目录的 <b>HaidianField.exe</b>，或打开「线路」文件夹，按下方编号选起点。地图打开后按回车前往。<br>
+<div class="notes"><strong>开始漫游</strong>　双击同目录的 <b>HaidianField.exe</b>，也能从「都市漫记」选择北京海淀进入。地图打开后按回车前往。<br>
 <strong>路上</strong>　WASD 移动，鼠标环顾，E 互动，M 打开地图，Ctrl + E 上下电动车，Esc 暂停，Ctrl + Q 退出。<br>
 <strong>看原图</strong>　点任意小图，用左右方向键翻页，Esc 返回。</div>
 @SECTIONS@

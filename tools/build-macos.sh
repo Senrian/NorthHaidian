@@ -40,7 +40,7 @@ bin="$(plutil -extract CFBundleExecutable raw -o - "$plist")"
 exe="$app/Contents/MacOS/$bin"
 ver="$(plutil -extract CFBundleShortVersionString raw -o - "$plist")"
 archive="NorthHaidian-v$ver-macOS-Universal.zip"
-plutil -replace CFBundleDisplayName -string '海淀北部漫游 · 园林与山谷' "$plist"
+plutil -replace CFBundleDisplayName -string '都市漫记 · 北京海淀' "$plist"
 plutil -replace CFBundleName -string 'NorthHaidian' "$plist"
 # Scope Metal's deferred pipeline loading to this app when launched from Finder.
 plutil -insert LSEnvironment -xml '<dict><key>GODOT_MTL_SHADER_LOAD_STRATEGY</key><string>lazy</string></dict>' "$plist"

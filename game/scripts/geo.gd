@@ -42,7 +42,55 @@ func _m(mat_name: String) -> String:
 	return mat_name
 
 
+class BatchSource extends Mesh:
+	# SurfaceTool.append_from() normally asks RenderingServer for the same
+	# vertex data on every repeat. This read-only view is never rendered.
+	static var cube: Array = []
+	var data: Array
+	var extent: AABB
+	var material: Material
+	var format: int
+
+	func _init(shape: PrimitiveMesh) -> void:
+		if shape is BoxMesh:
+			# Geo builds unsubdivided boxes with the same face layout. Only the
+			# vertex positions depend on size. Do not scale the tangent basis.
+			if cube.is_empty(): cube = BoxMesh.new().get_mesh_arrays()
+			data = cube.duplicate()
+			var size: Vector3 = shape.size
+			var corners: PackedVector3Array = cube[Mesh.ARRAY_VERTEX]
+			data[Mesh.ARRAY_VERTEX] = Transform3D(Basis.from_scale(size), Vector3.ZERO) * corners
+			extent = AABB(size * -.5, size)
+		else:
+			data = shape.get_mesh_arrays()
+			extent = shape.get_aabb()
+		material = shape.material
+		for i in data.size():
+			if data[i] != null: format |= 1 << i
+
+	func _get_surface_count() -> int: return 1
+	func _surface_get_array_len(_i: int) -> int: return data[Mesh.ARRAY_VERTEX].size()
+	func _surface_get_array_index_len(_i: int) -> int: return data[Mesh.ARRAY_INDEX].size()
+	func _surface_get_arrays(_i: int) -> Array: return data
+	func _surface_get_blend_shape_arrays(_i: int) -> Array[Array]: return []
+	func _surface_get_lods(_i: int) -> Dictionary: return {}
+	func _surface_get_format(_i: int) -> int: return format
+	func _surface_get_primitive_type(_i: int) -> int: return Mesh.PRIMITIVE_TRIANGLES
+	func _surface_set_material(_i: int, value: Material) -> void: material = value
+	func _surface_get_material(_i: int) -> Material: return material
+	func _get_blend_shape_count() -> int: return 0
+	func _get_blend_shape_name(_i: int) -> StringName: return &""
+	func _set_blend_shape_name(_i: int, _n: StringName) -> void: pass
+	func _get_aabb() -> AABB: return extent
+
+
 func _append(mat_name: String, mesh_key: String, mesh: Mesh, local: Transform3D) -> void:
+	# Cache only primitives constructed by Geo. A caller's mesh can change
+	# between uses, so append_mesh always reads that surface when submitted.
+	if mesh_key != "custom" and mesh is PrimitiveMesh:
+		if not cache.has(mesh):
+			cache[mesh] = BatchSource.new(mesh)
+		mesh = cache[mesh]
 	_tool(_m(mat_name)).append_from(mesh, 0, _cur() * local)
 
 

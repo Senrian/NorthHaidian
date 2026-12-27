@@ -116,7 +116,7 @@ func chat(j:int)->void:
 
 func _conversation()->void:
  var t:Array=CHAT[_chat_index]
- _layout("京 北 行 记     /     路 上 遇 见",t[0])
+ _layout("旅 行 手 记     /     路 上 遇 见",t[0])
  if _stage==0:
   var phrase:="这么晚还在外边逛呀？" if h.main.daylight.hour>18.8 else "今儿想去哪儿逛逛？"
   if h.world.weather==3:phrase="雨里慢点走，石板上滑。"
@@ -296,7 +296,7 @@ func bag(page:=0,msg:="")->void:
  if h.decorating():h.yard.editor.stop()
  shop=-1
  tab=page
- _layout("京 北 行 记     /     日 常","随身行囊",false)
+ _layout("旅 行 手 记     /     日 常","随身行囊",false)
  var r:=_row()
  for j in 5:_btn(r,["背包","差事","账本","山湖","鱼谱"][j],bag.bind(j,""),j==page)
  if not msg.is_empty():_info(msg,GOLD,18,42.)

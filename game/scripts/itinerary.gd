@@ -183,7 +183,7 @@ func show(owner,which:int,initial:=0)->void:
 	var root:VBoxContainer=h.paper
 	root.custom_minimum_size.x=1104.
 	var strip:=_row(root,14)
-	_label(strip,"京 北 行 记","serif_bold",30,IVORY)
+	_label(strip,"旅 行 手 记","serif_bold",30,IVORY)
 	if ui.book:
 		var count:=0
 		for id in range(70,98):
@@ -223,7 +223,7 @@ func show(owner,which:int,initial:=0)->void:
 				inset.content_margin_top=6.
 				inset.content_margin_bottom=6.
 	else:
-		_label(foot,"海 淀 北 部    /    京 北 行 记","sans_medium",17,FOCUS)
+		_label(foot,"北 京 海 淀    /    旅 行 手 记","sans_medium",17,FOCUS)
 
 func _entries(root:Control)->void:
 	var row:=_row(root,32)

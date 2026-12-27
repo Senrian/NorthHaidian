@@ -35,4 +35,4 @@ New-HaidianRoute '06  芦雪潭 · 钓鱼' '-- --fish' '按 E 就座，按空格
 New-HaidianRoute '07  西山 · 杏花坞' '-- --west' '从杏花坞出发，沿西山道步行或骑车。'
 New-HaidianRoute '08  芦雪潭 · 划船' '-- --lake' '在两根灯桩间按 E 登船，W、A、S、D 控船。'
 New-HaidianRoute '09  颐和园 · 高清晨光' '-- --summer --high --dawn' '高清画质，清晨漫步长廊。'
-New-HaidianRoute '10  槐溪村 · 轻量窗口' '-- --valley --safe' '低负载画质，保留原生文字，适合边玩边切换窗口。'
+New-HaidianRoute '10  槐溪村 · 轻量窗口' '--rendering-method mobile -- --valley --safe' '低负载画质，保留原生文字，适合边玩边切换窗口。'

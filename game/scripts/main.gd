@@ -1,5 +1,5 @@
 extends Node3D
-## 海淀北部漫游
+## 都市漫记 · 北京海淀
 ## 负责：搭建场景与材质、生成玩家与界面、处理全局按键、以及命令行截图巡览模式。
 
 const START_INDEX := 0
@@ -133,7 +133,7 @@ var ambience:=preload("res://scripts/ambience.gd").new()
 
 func _ready() -> void:
 	_parse_args()
-	get_window().title="京北行记 · 园林与山谷    /    "+str(ProjectSettings.get_setting("application/config/version",""))
+	get_window().title="都市漫记 · 北京海淀    /    "+str(ProjectSettings.get_setting("application/config/version",""))
 	add_child(window_guard)
 	window_guard.install(self)
 	if _shot_mode and _shot_size != Vector2i.ZERO:
@@ -534,9 +534,9 @@ func _show_boot() -> void:
 	typeblock.alignment=BoxContainer.ALIGNMENT_CENTER
 	typeblock.add_theme_constant_override("separation",0)
 	signature.add_child(typeblock)
-	_boot_line(typeblock,"京  北  行  记",book,31,Color("ffdf9f"))
-	_boot_line(typeblock,"园 林 与 山 谷   /   "+str(ProjectSettings.get_setting("application/config/version","")),type,16,Color("cedecc"))
-	_boot_line(v,"海淀北部漫游",book,79,Color("fffcf1"))
+	_boot_line(typeblock,"都  市  漫  记",book,31,Color("ffdf9f"))
+	_boot_line(typeblock,"第 一 卷   /   园 林 与 山 谷   /   "+str(ProjectSettings.get_setting("application/config/version","")),type,16,Color("cedecc"))
+	_boot_line(v,"北京海淀",book,79,Color("fffcf1"))
 	_boot_line(v,"沿长廊赏画，去湖边等一尾鱼。",type,25,Color("f5f0e2"))
 	var space:=Control.new()
 	space.custom_minimum_size=Vector2(.0,52.)

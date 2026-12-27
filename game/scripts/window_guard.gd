@@ -89,7 +89,7 @@ func build_menu()->void:
 	v.add_theme_constant_override("separation",12)
 	v.custom_minimum_size.x=385
 	panel.add_child(v)
-	v.add_child(_label("海淀北部漫游",30,true))
+	v.add_child(_label("都市漫记",30,true))
 	v.add_child(_label("漫游已暂停　·　按 Esc 继续",16,false))
 	v.add_child(HSeparator.new())
 	resume_button=_button(v,"继续漫游",resume)

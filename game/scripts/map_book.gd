@@ -146,7 +146,7 @@ func setup(parent_hud)->void:
   filters.append(_action(CATEGORIES[i],378+49*i,18,47,40,_filter.bind(i),18))
  counter=_label("",1071,18,151,40,17,GOLD)
  _action("背包",1223,18,77,40,_inventory)
- _action("京北行记",1310,18,100,40,_journal)
+ _action("旅行手记",1310,18,100,40,_journal)
  _action("关闭   Esc",1422,18,107,40,_close)
  var points:=[["全图",-1],["我的位置",-2],["清华园",0],["百望山",39],["西山",101],["北岭",110],["玉河",42],["沙河",45],["南口",48],["居庸关",50],["八达岭",52],["延庆",54],["槐溪谷",124]]
  var x:=24

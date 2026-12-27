@@ -11,6 +11,8 @@
 - [含经堂保护工程](https://wwj.beijing.gov.cn/bjww/362679/362680/482911/436382651/index.html)、[长春园牡丹](https://www.yuanmingyuanpark.cn/xw/202104/t20210420_4462502.html)、[黄花阵](https://www.yuanmingyuanpark.cn/cgll/zyjd/ccy/201101/t20110105_231510.html)与[黄花阵平面资料](https://www.mhymy.com/dasl/ysltd/7939.html)用于石础、园地、迷宫外围及八方亭。
 - [崇礼太舞街景与缆车](https://you.m.autohome.com.cn/details/241052)、[北京旅游网海坨山](https://www.visitbeijing.com.cn/article/4IGuc5Emyq0)、[海坨山谷露营照片](https://finance.sina.com.cn/jjxw/2024-05-06/doc-inauhrwu8860806.shtml)用于彩色沿街建筑、木构雨棚、索道、雾带、山巅草甸与房车营地。
 
+- [马口鱼实拍](https://www.fujian.gov.cn/zwgk/ztzl/gjcjgxgg/xld/202602/t20260205_7089287.htm)用于鱼谱中马口鱼的斑纹配色。鱼谱、抄网和水中的鱼都由本地程序绘制。
+
 外部照片仅用于观察。地点卡和启动页取景自游戏内的实时场景。小红书搜索需要登录，本轮未取得笔记内容。
 
 ## 原创资源

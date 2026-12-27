@@ -103,6 +103,33 @@ Set-Location .\game
 & $engine --headless --max-fps 18 -- --shots=../dist/checks/soak --valley --travel-soak=1 --pace=18
 ```
 
+## 生成离线漫游手册
+
+Windows 试玩目录内放置程序与 `按键与玩法.txt`。用以下命令从程序直接拍摄所需的 PNG，生成一张封面和六组图文路线。图片和 HTML 均留在本地，不需要外部字体或网络连接。脚本会更新同名画册文件。
+
+```powershell
+$folder = (New-Item -ItemType Directory -Force -Path .\dist\checks).FullName
+$target = (New-Item -ItemType Directory -Force -Path .\dist\local).FullName
+Copy-Item .\docs\controls.txt "$target\按键与玩法.txt"
+Copy-Item .\dist\HaidianField.exe $target
+& .\tools\make-routes.ps1 -InstallDir $target
+$views = [ordered]@{
+    day = '--size=2304x1296 --gardens-test --photos --summer --high --angles --parks=15,18,153,159'
+    dusk = '--size=2048x1152 --gardens-test --photos --summer --high --sunset --angles --parks=142'
+    valley = '--size=2048x1152 --valley-test --photos --valley --high --fish-book'
+}
+foreach ($key in $views.Keys) {
+    $options = "--audio-driver Dummy --log-file ""$folder\$key.log"" -- ""--shots=$folder\$key"" --frames=12 " + $views[$key]
+    $process = Start-Process .\dist\HaidianField.exe -ArgumentList $options -PassThru -Wait
+    if ($process.ExitCode -ne 0) { throw "Failed $key" }
+}
+python .\tools\build_routebook.py $target --day "$folder\day" --dusk "$folder\dusk" --valley "$folder\valley"
+```
+
+## 重建雕刻和庭院
+
+仓库已包含生成的网格和贴图。只有修改造型时才需要 Python 依赖。在根目录安装 tools/requirements.txt，再运行 tools/garden_carvings.py 生成石狮与铜牛。庭院按 ymy_stone_bake.py、ymy_gallery_bake.py、ymy_hanjing_bake.py 的顺序生成，三项共用同一套切角石板。海坨等山区的数据由 tools/valley.py 与 tools/alpine_ridges.py 生成。改动数据文件后要重新导出成品，检查日志中有 [Carvings] 6 meshes 且没有脚本、渲染或内存错误。
+
 ## 地形与素材
 
 资源包已含生成好的山路、树林和北岭步道。仅当调整地貌时才需要 Python。下列命令从 **game** 目录执行，会重新写入四份 west 数据，按需先保存自己的改动。

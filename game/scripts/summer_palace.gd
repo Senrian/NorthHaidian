@@ -40,6 +40,7 @@ func install(hub)->void:
 	g=b.g
 	d=b.d
 	f=b.f
+	preload("res://scripts/summer_palace_detail.gd").new().build(b)
 	_terraces()
 	_paiyun()
 	_foxiang()
@@ -139,7 +140,7 @@ func _portal_ramp()->void:
 	b.box(mid-normal*.112,Vector3(2.921,.307,length+.051),.0,pitch)
 	for j in 3:
 		var pt:=mid+slope*((j-1.)/3.)+normal*.059
-		d.card("paint",pt,X,slope.normalized(),1.143,length*.152,Paint.region(12))
+		d.card("stone_art",pt,X,slope.normalized(),1.143,length*.152,Paint.region(10 if j==1 else 8))
 		for s:float in S:
 			var edge:=pt+X*s*1.265
 			d.box("marble",Vector3(.117,.081,length*.342),edge,.0,pitch)
@@ -245,16 +246,35 @@ func _return(s:float)->void:
 		g.box("blocks",Vector3(.593,16.469,.714),Vector3(s*18.431,9.068,dz))
 		d.box("stone",Vector3(.731,.295,.842),Vector3(s*18.431,17.312,dz))
 
+func _vat_bowl()->Mesh:
+	# Continuous raised shoulder, recurved lip and a little of the inner
+	# wall above the water. Keep the cast body smooth between profiles.
+	var m:=Geo.new(b.m)
+	var lower:=PackedVector3Array()
+	for row in [[.246,.531],[.323,.557],[.467,.678],[.641,.757],[.788,.786],
+			[.904,.779],[1.064,.743],[1.203,.661],[1.282,.638],[1.357,.65],
+			[1.387,.667],[1.387,.619],[1.296,.604],[1.193,.618],[1.049,.692]]:
+		var upper:=PackedVector3Array()
+		for i in 32:upper.append(UP*row[0]+Z.rotated(UP,i*TAU/32.)*row[1])
+		if not lower.is_empty():
+			for i in 32:
+				var j:=(i+1)%32
+				m.quad("bronze",lower[i],upper[i],upper[j],lower[j])
+		lower=upper
+	var st:=m._tool("bronze|raw")
+	st.generate_normals()
+	st.index()
+	m.cyl("pine",.648,.649,.018,UP*1.154,32)
+	m.torus("patina",.667,.054,UP*1.389,Basis.IDENTITY,32,7)
+	for row in [[.354,.584],[1.246,.649],[1.298,.638]]:
+		m.torus("bronze",row[1],.012,UP*row[0],Basis.IDENTITY,30,4)
+	return m.to_mesh()
+
 func _vat(p:Vector3)->void:
 	b.begin(p)
 	g.cyl("stone",.834,.873,.154,Vector3.ZERO,16)
 	g.cyl("marble",.751,.813,.109,UP*.142,16)
-	d.cyl("bronze",.61,.52,.133,UP*.246,18)
-	d.cyl("bronze",.786,.61,.465,UP*.379,18)
-	d.cyl("bronze",.649,.786,.374,UP*.844,18)
-	d.cyl("bronze",.652,.637,.153,UP*1.218,18)
-	d.cyl("pine",.612,.612,.014,UP*1.368,18)
-	d.torus("patina",.674,.057,UP*1.389,Basis.IDENTITY,24,7)
+	b.repeat("WaterVats",Transform3D.IDENTITY,_vat_bowl,168.)
 	for s:float in S:
 		d.blob("bronze",Vector3(s*.634,1.039,0),Vector3(.162,.201,.173))
 		f.torus("patina",.169,.032,Vector3(s*.824,.908,0),Basis(Z,PI*.5),18,6)
@@ -610,6 +630,30 @@ func _gate_wing(w:float,hgt:float,side:bool)->void:
 		b.end()
 	b.hip(UP*hgt,w*.5+.61,1.377*k,1.02*k)
 
+func _gate_drum()->Mesh:
+	# A moulded drum above a short saddle. Clip the relief to its circular
+	# rim before projection, so a square painted corner never crosses stone.
+	var m:=Geo.new(b.m)
+	m.box("marble",Vector3(.562,.452,.347),Vector3(0.,.272,.578))
+	m.box("stone",Vector3(.638,.127,.383),Vector3(0.,.078,.583))
+	m.box("stone",Vector3(.593,.093,.368),Vector3(0.,.408,.581))
+	m.card("stone_art",Vector3(0.,.256,.755),X,UP,.251,.092,Paint.region(12))
+	var p:=UP*.728
+	m.cyl_between("stone",p+Z*.464,p+Z*.781,.342,28)
+	m.cyl_between("marble",p+Z*.778,p+Z*.797,.303,28)
+	m.torus("marble",.318,.024,p+Z*.779,Basis(X,PI*.5),28,6)
+	m.torus("marble",.287,.012,p+Z*.798,Basis(X,PI*.5),28,5)
+	var st:=m._tool("stone_art|raw")
+	var region:=Paint.region(14,1)
+	for i in 28:
+		var a:=TAU*i/28.
+		var c:=TAU*(i+1)/28.
+		for q:Vector2 in [Vector2.ZERO,Vector2(sin(a),cos(a)),Vector2(sin(c),cos(c))]:
+			st.set_normal(Z)
+			st.set_uv(region.get_center()+Vector2(q.x,-q.y)*region.size*.475)
+			st.add_vertex(p+Z*.8+(X*q.x+UP*q.y)*.282)
+	return m.to_mesh()
+
 func _gateway()->void:
 	b.begin(Vector3(0,SHORE,43.054))
 	for s:float in S:
@@ -622,9 +666,7 @@ func _gateway()->void:
 			d.box("stone",Vector3(.805,.286,.898),p+UP*1.186)
 			b.box(p+UP*.532,Vector3(.893,1.086,1.095))
 			for t:float in S:
-				d.box("marble",Vector3(.579,.678,.374),p+Vector3(0,.353,t*.579))
-				d.blob("stone",p+Vector3(0,.774,t*.532),Vector3(.397,.432,.29),10,6)
-				d.card("paint",p+Vector3(0,.563,t*.782),X*t,UP,.221,.237,Paint.region(14,1))
+				b.repeat("CloudGateDrum",Transform3D(Basis(UP,.0 if t>.0 else PI),p),_gate_drum,153.)
 		b.begin(X*s*6.09)
 		_gate_wing(5.752,5.412,true)
 		b.end()

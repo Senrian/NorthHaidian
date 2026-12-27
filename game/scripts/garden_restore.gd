@@ -50,6 +50,7 @@ static func clear(w:CampusWorld)->void:
 	YmyPark._info_board(w,boards,-675.,158.6,PI*.5,"昆明湖","从东堤向西北看，近处是南湖岛，远处万寿山下的长廊沿着曲折的岸线向两侧延伸。往北沿岸可到画舫码头。")
 	YmyPark._info_board(w,boards,-661.,148.,-PI*.5,"十七孔桥","桥身从东堤伸向南湖岛，正中间的桥洞最高。沿桥面缓坡登上桥顶，看看两侧望柱上姿态各异的石狮。")
 	boards.commit(w.props_root,"LakeGuides",true)
+	preload("res://scripts/cycle_stands.gd").install(w)
 	var planting:=w.props_root.get_node_or_null("BotanicalDetails")
 	if planting:counts["stones"]=_rocks(planting)
 	counts["trees"]=_gaps(w.trees_root)

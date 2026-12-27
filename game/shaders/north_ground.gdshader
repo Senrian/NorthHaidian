@@ -85,10 +85,13 @@ void fragment(){
  if (inclination>.01){
   vec3 b=abs(n);b/=max(.001,b.x+b.y+b.z);
   vec3 stone=texture(rock,pos.zy*.093).rgb*b.x+texture(rock,p*.114).rgb*b.y+texture(rock,pos.xy*.093).rgb*b.z;
-  float strata=smoothstep(.065,.863,fract(pos.y*.29+seam*.43+p.y*.016+p.x*.008));
+  // Preserve irregular bedding nearby, but remove the repetitive horizontal
+  // bands when a whole hillside fits into a small patch of screen.
+  float strata=smoothstep(.065,.863,fract(pos.y*.29+seam*.43+p.y*.016+p.x*.008+(breakup-.5)*.21));
+  strata=mix(strata,.49+.28*(seam-.5),smoothstep(80.,285.,dist));
   stone*=vec3(.631,.59,.549)*(.71+.51*strata+.28*(finger-.4));
   earth=mix(earth,stone,inclination*.945);
- 
+
  }
  float farfade=smoothstep(70.,490.,dist);
  n=normalize(n+vec3(soil_bump.x,0.,-soil_bump.y)*smoothstep(5.3,6.5,d)*mix(.86,1.49,inclination));

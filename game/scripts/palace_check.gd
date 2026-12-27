@@ -163,6 +163,21 @@ func _walk(id:String,start:Vector3,end:Vector3,tolerance:=.62)->void:
 	m._expect(p.is_on_floor() and p.position.distance_to(end)<tolerance,id+" blocked at "+str(p.position))
 
 func _routes()->void:
+	for i in 2:
+		var spot:Vector3=preload("res://scripts/cycle_stands.gd").BAYS[i]
+		var dir:=Vector3.FORWARD if i==0 else Vector3.BACK
+		m.life.reset()
+		p.frozen=false
+		p.set_view(spot+dir*2.53+Vector3.UP*.069,spot+Vector3.UP*.896)
+		await m._wait_physics(23)
+		m._expect(p.is_on_floor() and m.life.choose()=="rental_"+str(i),"bike parking "+str(i))
+		m.life._last_tick=-1
+		m.life.interact()
+		await m._wait_physics(12)
+		m._expect(p.riding,"collect bike "+str(i))
+		if p.riding:p.toggle_bike()
+		await m._wait_physics(8)
+		m._expect(not p.riding and p.is_on_floor(),"park bike "+str(i))
 	await _walk("East gate",Vector3(-593,.11,40),Vector3(-615,0,40))
 	await _walk("Garden gate",Vector3(-212,.09,-30),Vector3(-235,0,-30))
 	var bridge=m.life.get_node("Heritage/SeventeenArches")
@@ -226,6 +241,7 @@ func _angles()->void:
 	m.hud.set_clean_mode(true)
 	m.life.ui.hide()
 	var views:=[
+		["cycles",Vector3(-591.13,1.54,46.36),Vector3(-594.92,.86,49.59),46.],
 		["maze",Vector3(-405,37,-36),Vector3(-426,1.673,-63),51.],
 		["maze_eye",Vector3(-427,1.62,-43.1),Vector3(-426,2.15,-63),47.],
 		["shell",Vector3(-326.5,1.65,-43.),Vector3(-339.,3.,-59.),42.],

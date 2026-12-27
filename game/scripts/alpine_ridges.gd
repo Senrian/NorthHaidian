@@ -18,6 +18,8 @@ const LIFT:=Vector2(-3016.,-8912.)
 const VIEW:=Rect2(-4332.,-11106.,3881.,2957.)
 const ZONES:=[MEADOW,CLOUD,TEA,LIFT]
 const STEPS:=[Rect2(-3003.,-8931.,13.,11.),Rect2(-1135.33,-10519.22,13.63,9.311),Rect2(-1236.46,-10303.63,8.28,6.5),
+	Rect2(-2995.1,-8930.26,16.93,12.13),Rect2(-3010.81,-8927.7,15.1,22.67),
+	Rect2(-3024.51,-8906.13,19.64,7.95),
 	Rect2(-3024.7,-8920.4,17.21,16.8),Rect2(-3224.8,-9166.81,4.38,3.227),
 	Rect2(-3217.4,-9173.56,3.1,3.16),Rect2(-1125.22,-10523.81,4.1,3.79)]
 const GAPS:=[
@@ -36,6 +38,7 @@ var rng:=RandomNumberGenerator.new()
 var variation:=FastNoiseLite.new()
 var planted:Dictionary={}
 var air: Fog
+var outer:=preload("res://scripts/alpine_ridges_woods.gd").new()
 var rock:ShaderMaterial
 var counts:Dictionary={}
 var tree_count:=0
@@ -68,15 +71,17 @@ func install(host)->void:
 	await get_tree().process_frame
 	_shoulder(n.valley,1082,n.valley.size()-34,7)
 	_shoulder(n.alpine,121,n.alpine.size()-68,8)
+	var edge:=preload("res://scripts/alpine_ridges_edges.gd").new()
+	await edge.install(self)
 	layers.emit(self)
-	var outer:=preload("res://scripts/alpine_ridges_woods.gd").new()
 	var distant:=outer.plant(self)
 	air=Fog.new()
 	add_child(air)
 	air.prepare(h,layers.noise)
 	counts={"pines_and_birches":tree_count,"shrub_islands":shrub_count,"rock_ledges":cliffs.count,
 		"scree":stones,"tufts":meadow_count,"wildflowers":flowers,"mist":air.bands,
-		"instances":layers.count,"batches":layers.draws,"far_trees":distant,"far_batches":outer.draws}
+		"instances":layers.count,"batches":layers.draws,"far_trees":distant,"far_batches":outer.draws,
+		"matched_batches":outer.adjusted,"station_margins":edge.pieces,"litter":edge.margin_count}
 	print("[AlpineRidges] ",counts," build ",Time.get_ticks_msec()-start," ms")
 	set_process(true)
 	_process(.0)
@@ -121,6 +126,7 @@ func _process(delta:float)->void:
 	var cam:=get_viewport().get_camera_3d()
 	if not cam:return
 	var eye:=cam.global_position
+	outer.refresh()
 	var near:=VIEW.has_point(Vector2(eye.x,eye.z))
 	if visible!=near:visible=near
 	if near:

@@ -12,7 +12,7 @@ macOS 通用版　 /　Windows x64　 /　简体中文　 /　离线单人探索
 
 </div>
 
-**本地开发版 v1.3.0-local.2**　Windows 运行 `HaidianField.exe`，点「前往这里」进入槐溪村。按 **M** 预览和选择目的地。沿用本机的湖畔小院存档。已发布的版本与本地开发版分开维护。
+**本地开发版 v1.3.0-local.3**　Windows 运行 `HaidianField.exe`，点「前往这里」进入槐溪村。按 **M** 预览和选择目的地。沿用本机的湖畔小院存档。已发布的版本与本地开发版分开维护。[本机测试和版本记录](docs/local-1.3.md)
 
 **第一次打开源码**　主场景是 [main.tscn](game/main.tscn)。两平台共用 [v1.1.0 资源包](https://github.com/Senrian/NorthHaidian/releases/download/v1.1.0/NorthHaidian-v1.1.0-assets.zip)。[构建说明](docs/build.md) 包含还原、导出与测试命令。
 

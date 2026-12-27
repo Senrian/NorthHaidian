@@ -28,6 +28,7 @@ func install(hub)->void:
 		await child.install(h)
 		print("[Heritage] ",child.name," ",Time.get_ticks_msec()-start," ms")
 		await get_tree().process_frame
+	preload("res://scripts/cycle_stands.gd").offer(h)
 	_index_paths()
 	set_process(true)
 	_process(0.)

@@ -18,6 +18,7 @@ var d:Geo
 var f:Geo
 var m:Dictionary={}
 var parts:Dictionary={}
+var carved_posts:Dictionary={}
 var body:=StaticBody3D.new()
 static var shared:Dictionary={}
 static var meshes:Dictionary={}
@@ -79,6 +80,7 @@ func finish()->void:
 		if mi.visibility_range_end<143.:mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	parts.clear()
+	carved_posts.clear()
 	for group:Geo in [g,d,f]:group.cache.clear()
 
 func _surface(key:String,source:String,scale:Vector3,tint:String,rough:float,normal:float,metal:=.0,glow:=.0)->void:
@@ -336,7 +338,39 @@ func _rail_post()->Mesh:
 	b.blob("marble",UP*1.239,Vector3(.103,.134,.103),7,3)
 	return b.to_mesh()
 
+func _carved_post()->Mesh:
+	# Eight folded petals rise from a neck into the lotus bud. The depth
+	# changes between meridians so the flutes catch light in silhouette.
+	var b:=Geo.new(m)
+	b.box("stone",Vector3(.286,.151,.286),UP*.075)
+	b.box("marble",Vector3(.241,.056,.241),UP*.164)
+	b.box("stone",Vector3(.238,.088,.238),UP*.938)
+	b.box("marble",Vector3(.279,.046,.279),UP*.997)
+	for j in 4:
+		var a:=j*PI*.5
+		b.card("stone_art",Z.rotated(UP,a)*.106+UP*.536,UP,X.rotated(UP,-PI+a),.327,.084,Paint.region(12))
+	var rings:=[[1.017,.147,.006],[1.048,.123,.007],[1.078,.095,.009],[1.111,.129,.018],
+		[1.149,.154,.026],[1.202,.15,.022],[1.25,.131,.017],[1.305,.083,.012],[1.344,.036,.004]]
+	var prev:=PackedVector3Array()
+	for ring in rings:
+		var row:=PackedVector3Array()
+		for i in 16:
+			var radius:float=ring[1]-(ring[2] if i%2 else .0)
+			row.append(Z.rotated(UP,i*TAU/16.)*radius+UP*ring[0])
+		if not prev.is_empty():
+			for i in 16:
+				var k:=(i+1)%16
+				b.quad("lotus",prev[i],row[i],row[k],prev[k])
+		prev=row
+	for i in 16:
+		b.tri("lotus",prev[i],UP*1.368,prev[(i+1)%16])
+	var bloom:SurfaceTool=b._tool("lotus|raw")
+	bloom.generate_normals()
+	bloom.index()
+	return b.to_mesh()
+
 func rail(a:Vector3,b:Vector3,stride:=1.791,scale:=1.,collision:=true)->void:
+	var ornate:=m.has("stone_art")
 	var v:=b-a
 	var run:=Vector2(v.x,v.z).length()
 	var axis:=Vector3(v.x,0,v.z)/run
@@ -355,13 +389,25 @@ func rail(a:Vector3,b:Vector3,stride:=1.791,scale:=1.,collision:=true)->void:
 		_solid(sh,(a+b)*.5+rise*.539,basis)
 	for i in count+1:
 		var start:=a+t*i
-		repeat("LotusPosts",Transform3D(Basis(UP,yaw)*Basis.from_scale(Vector3.ONE*scale),start),_rail_post,187.)
-		g.box("marble",Vector3(.208,1.066,.208)*scale,start+rise*.533,yaw)
+		# Adjacent runs terminate on one post. Duplicating it leaves two sets
+		# of coplanar reliefs, especially noticeable along the octagon.
+		var point:=(g._cur()*start).snapped(Vector3.ONE*.001)
+		if not ornate or not carved_posts.has(point):
+			var post:=Transform3D(Basis(UP,yaw)*Basis.from_scale(Vector3.ONE*scale),start)
+			if ornate:
+				carved_posts[point]=true
+				repeat("CliffStoneLotuses",post,_carved_post,187.)
+			else:repeat("LotusPosts",post,_rail_post,187.)
+			g.box("marble",Vector3(.208,1.066,.208)*scale,start+rise*.533,yaw)
 		if i==count:continue
 		var p:=start+t*.5
 		g.box_m("stone",Vector3(length,.492*scale,.122*scale),p+rise*.409,basis)
 		for s:float in BOTH:
-			d.card("paint",p+rise*.416+basis.z*s*.079*scale,basis.x*s,basis.y,length*.425,.202*scale,Paint.region(12))
+			if ornate:
+				var motif:=12 if v.y!=.0 or i%3 else 10
+				d.card("stone_art",p+rise*.407+basis.z*s*.066*scale,basis.x*s,basis.y,length*.425,.192*scale,Paint.region(motif))
+				d.box_m("marble",Vector3(length-.121*scale,.041*scale,.147*scale),p+rise*.407+basis.y*s*.206*scale,basis)
+			else:d.card("paint",p+rise*.416+basis.z*s*.079*scale,basis.x*s,basis.y,length*.425,.202*scale,Paint.region(12))
 		for n:float in [-.286,.286]:
 			d.box("marble",Vector3(.093,.228,.124)*scale,p+rise*.784+t*n,yaw)
 

@@ -7,6 +7,13 @@ var at := Vector2.ZERO
 var rudder := 0.
 var boundary := PackedVector2Array()
 var bump := false
+var reverse_bump:=false
+var bump_clock:=0.
+var drive:=0.
+var stroke_direction:=1.
+var quiet:=false
+var guide_pier:=-1
+var hints_for:=0.
 
 func prepare(host)->void:
 	lake=host
@@ -34,12 +41,18 @@ func _moor(j:int)->void:
 	effort=0.
 	was_wet=false
 	bump=false
+	bump_clock=0.
+	drive=0.
+	stroke_direction=1.
 	splash=-10.
 	_pose(0.)
 
 func board(j:int)->String:
 	if passage or h.player.riding or h.player.flying or h.seated:return ""
 	_moor(j)
+	quiet=false
+	guide_pier=-1
+	hints_for=10.
 	_make_hands()
 	passage=true
 	skiff.show()
@@ -82,25 +95,54 @@ func _pose(dt:float)->void:
 	_pose_boat(Sites.world_point(at),Vector3.FORWARD.rotated(Vector3.UP,head),Sites.ORIGIN.y,dt)
 
 func steer(dt:float,throttle:float,turn:float,boost:bool)->void:
+	# Integrate through frame spikes in small steps so we cannot skip a mooring.
+	# Update the grip, camera and sounds just once for the rendered frame.
+	var steps:=clampi(ceili(dt*40.),1,12)
+	for i in steps:
+		_advance_skiff(dt/steps,throttle,turn,boost)
+	_pose(dt)
+
+func _advance_skiff(dt:float,throttle:float,turn:float,boost:bool)->void:
 	if throttle!=0.:at_anchor=false
 	var goal:float=throttle*(rules.reverseMps if throttle<0. else (rules.sprintMps if boost else rules.cruiseMps))
 	var braking:=at_anchor or (speed*goal<0.)
-	speed=move_toward(speed,goal,dt*(rules.brakeMps2 if braking else rules.accelerationMps2))
+	var drag:=float(rules.accelerationMps2)
+	if braking:
+		drag=rules.brakeMps2
+	elif throttle==0.:
+		# The hull glides while the oars are feathered. Resistance grows with speed.
+		drag=.29+.158*absf(speed)+.061*speed*speed+.29*absf(rudder)
+	speed=move_toward(speed,goal,dt*drag)
 	rudder=lerpf(rudder,turn,1.-exp(-dt*rules.rudderResponsePerSec))
 	head=wrapf(head-deg_to_rad(rules.turnDegPerSec)*rudder*dt,-PI,PI)
-	var stroke:=maxf(absf(speed),absf(rudder))
-	cycle=fposmod(cycle+dt*(rules.oarBaseHz+rules.oarGainPerM*stroke)*smoothstep(.03,.59,stroke),1.)
-	var shift:=Vector2(-sin(head),-cos(head))*speed*(.949+.12*sin(TAU*cycle))
+	var stroke:=maxf(absf(speed),absf(rudder)*1.38)
+	var rowing:=maxf(absf(throttle),absf(rudder))
+	drive=move_toward(drive,rowing,dt*2.3)
+	if throttle!=0.:stroke_direction=signf(throttle)
+	var rate:float=rules.oarBaseHz+rules.oarGainPerM*stroke
+	cycle=fposmod(cycle+dt*rate*drive*stroke_direction,1.)
+	var shift:=Vector2(-sin(head),-cos(head))*speed*(.949+.12*drive*sin(TAU*cycle))
 	if not at_anchor and h.world.weather==3:
 		shift+=Vector2(.91,-.42)*rules.weatherDriftMps
 	var q:=at+shift*dt
-	bump=not _allowed(q)
-	if bump:
+	if not _allowed(q):
+		# Distinguish a reverse collision from running aground bow-first.
+		reverse_bump=speed<0.
+		bump_clock=1.18
 		speed=0.
 		at_anchor=true
-	else:at=q
-	_pose(dt)
+	else:
+		if shift.length_squared()>.04:bump_clock=0.
+		at=q
+	bump_clock=maxf(.0,bump_clock-dt)
+	bump=bump_clock>0.
 	if lake.race>=0:lake.check_gate(at,dt)
+
+func _rowing_input()->float:
+	return drive if passage else 0.
+
+func _oar_bias()->float:
+	return rudder*stroke_direction
 
 func _process(delta:float)->void:
 	if not passage:
@@ -117,6 +159,7 @@ func _process(delta:float)->void:
 			_pose(delta)
 		return
 	if lake.suspended():return
+	hints_for=maxf(.0,hints_for-delta)
 	clock_s+=delta
 	var forward:=int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))-int(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 	var turn:=int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
@@ -135,6 +178,18 @@ func read_key(ev:InputEvent)->bool:
 		match ev.keycode:
 			KEY_SPACE:at_anchor=true
 			KEY_E:land()
+			KEY_M:
+				# Map preview freezes the skiff and timer. Closing it keeps the seat.
+				var target:=guide_pier if guide_pier>=0 else pier
+				h.main.preview_stop("lake",target)
+			KEY_H:
+				quiet=not quiet
+				hints_for=0. if quiet else 10.
+			KEY_N:
+				if lake.race<0:
+					quiet=false
+					guide_pier=guide_pier+1 if guide_pier<Sites.PIERS.size()-1 else -1
+					hints_for=4.
 			KEY_R:
 				if lake.race>=0:lake.cancel()
 				else:lake.start_water(int(ev.shift_pressed))

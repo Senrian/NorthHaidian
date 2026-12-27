@@ -25,6 +25,10 @@ void fragment(){
     if(lake==1 && p.y> -2073.6) discard;
     if(lake==2 && (p.y> -10181.3 || p.x< -6177.)) discard;
     if(lake==3 && length((p+vec2(1465.,1440.))/vec2(241.,147.))>.98) discard;
+    if(lake==4){
+        vec2 q=p+vec2(5910.,2085.);
+        if(length(q/vec2(129.,66.))>.992 || max(abs(q.x),abs(q.y))<5.8) discard;
+    }
     float a=sin(p.y*41.+p.x*16.+4.8*TIME)+.62*sin(p.y*27.-p.x*9.-4.1*TIME);
     ALBEDO=pow(COLOR.rgb,vec3(2.17))*vec3(.59,.63,.69)+vec3(.018,.022,.019);
     ALPHA=fade*passage*(.065+.086*smoothstep(-.65,.47,a));

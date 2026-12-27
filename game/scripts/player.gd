@@ -339,6 +339,23 @@ func _ride_step(dt:float,captured:bool,ix:float,throttle:float)->void:
 func west_hike(reverse:bool)->bool:
 	if not west or flying:return false
 	var p:=Vector2(position.x,position.z)
+	if north and north.VALLEY.has_point(p):
+		var route_ne:PackedVector2Array=north.alpine if p.x< -2000. else north.valley
+		var nearest:=-1
+		var best:=5.4*5.4
+		for i in route_ne.size():
+			var d:=p.distance_squared_to(route_ne[i])
+			if d<best:
+				best=d
+				nearest=i
+		if nearest<0 or (reverse and nearest<2) or (not reverse and nearest>route_ne.size()-3):return false
+		_exit_bike()
+		hike=route_ne.duplicate()
+		if reverse:
+			hike.reverse()
+			nearest=hike.size()-1-nearest
+		branch=(8 if p.x< -2000. else 6)+int(reverse)
+		return _follow(nearest)
 	if north and north.ridge_distance(p)<4.:
 		var nearest:=-1
 		var found:=4.25

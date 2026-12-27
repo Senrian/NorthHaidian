@@ -323,7 +323,7 @@ func _outcrop()->void:
 				x+=.482
 				h.yard.model(self,"shrub_03",Vector3(x,_height(x,z)-.132,z),rng.randf_range(.614,1.31),rng.randf_range(-PI,PI),-1,64.)
 
-func _scope(g:Geo,trim:Geo)->void:
+func _scope(g:Geo,trim:Geo,action_id:="west_watch_scope")->void:
 	var base:=Vector3(GLASS.x,0.,GLASS.z)
 	g.cyl("steel",.183,.226,.094,base,24)
 	g.cyl("wire",.141,.176,.081,base+Vector3.UP*.087,24)
@@ -367,7 +367,7 @@ func _scope(g:Geo,trim:Geo)->void:
 		opt.cyl_between("wire",p,p+Vector3.BACK*.041,.0031,6)
 	_barrel(opt,"rubber",Vector3(0,.067,.0),.058,.109,.029)
 	h.yard.mesh(opt,binoculars,"BrassAndGlass",61.)
-	h.action("west_watch_scope",to_global(GLASS+Vector3.BACK*.182),2.241,"用观景镜找山鹰",_look)
+	h.action(action_id,to_global(GLASS+Vector3.BACK*.182),2.241,"用观景镜找山鹰",_look)
 	mask=ColorRect.new()
 	mask.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -7,6 +7,7 @@ uniform sampler2D litter:source_color,filter_linear_mipmap_anisotropic,repeat_en
 uniform sampler2D soil:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scuff:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D veins:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D canopy:hint_default_black,filter_linear_mipmap,repeat_disable;
 uniform float season=0.;
 uniform float wet=0.;
 varying vec3 wp;
@@ -86,6 +87,17 @@ void fragment(){
  float far_view=smoothstep(32.,360.,dist);
  vec3 grass_far=mix(vec3(.097,.123,.048),vec3(.039,.073,.033),data.a);
  base=mix(base,mix(grass_far,base*.8,boulder),far_view*.53*(1.-path));
+ // The baked crown mask follows actual trunks instead of a repeating noise tile.
+ vec2 stand=(p+vec2(5910.,2085.))/1024.;
+ float bound=max(abs(stand.x),abs(stand.y));
+ if(bound<.5){
+  float cover=texture(canopy,stand+vec2(.50048828125)).r;
+  float fade=(1.-smoothstep(.429,.495,bound))*(1.-path)*(1.-shore);
+  float pockets=smoothstep(.13,.81,cover+.24*(patch-.5));
+  vec3 moss=mix(vec3(.043,.068,.026),vec3(.091,.076,.033),season);
+  base=mix(base,moss*(.57+.72*grassland),pockets*fade*boulder*.51);
+  base*=1.-cover*fade*mix(.28,.47,smoothstep(38.,134.,dist));
+ }
  base*=.76+grassland*.51;
  base*=1.-.23*wet;
  ALBEDO=base;

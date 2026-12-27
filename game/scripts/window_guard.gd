@@ -228,6 +228,8 @@ func resume()->void:
 		main._mouse_free=false
 		main._update_mouse()
 	_rebind()
+	# Do the last check on the unobstructed game, not under the pause shade.
+	_schedule_probe(.48)
 
 func lost()->void:
 	if closing:return
@@ -281,7 +283,9 @@ func _schedule_probe(at:=.34)->void:
 func _measure(simulated:Image=null)->void:
 	# One small luminance check after a display change. The image never
 	# leaves memory. It is not a check on the player's other desktop apps.
-	if main.life.busy_capture or not w.get_texture():return
+	if main.life.busy_capture or not w.get_texture():
+		_verify_in=.26
+		return
 	var frame:Image=simulated if testing and simulated!=null else w.get_texture().get_image()
 	_probe_count+=1
 	var blank:=not frame or frame.is_empty()
@@ -336,6 +340,7 @@ func _surface_step(dt:float)->void:
 			# Preserve the actual room, skiff, camera, and return point.
 			# This path deliberately does not call _focus_landmark.
 			_return_window(true)
+			balanced=false
 			compact=true
 			_set_quality()
 		_home_size=w.size
@@ -345,7 +350,7 @@ func _surface_step(dt:float)->void:
 		_rebind()
 		print("[Window] refresh display ",rebuilt," compact ",compact)
 		return
-	if _verify_in>=0.:
+	if _verify_in>=0. and not active:
 		_verify_in-=minf(dt,.11)
 		if _verify_in<=0. and watch<=0:
 			_verify_in=-1.
@@ -396,9 +401,12 @@ func toggle()->void:
 	if not active and not inactive and main._input_ready and not testing:
 		if main.atlas_open:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		else:main._update_mouse()
+	# A focus event can arrive during either of the two resize frames.
+	# Leave pointer capture released if Alt+Tab landed in another app.
+	if inactive and not active:pause()
 	if pending_size:
 		pending_size=false
-		toggle.call_deferred()
+		if not inactive:toggle.call_deferred()
 
 func _return_window(reset:bool)->void:
 	var screen:=w.current_screen
@@ -422,6 +430,7 @@ func recover()->void:
 	_pending_rebuild=false
 	_in_review=false
 	_return_window(true)
+	balanced=false
 	compact=true
 	_set_quality()
 	if main.atlas_open:main._toggle_atlas()

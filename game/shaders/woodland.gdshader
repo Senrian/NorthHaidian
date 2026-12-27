@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,depth_draw_opaque;
 uniform sampler2D ridge_grid:filter_linear,repeat_disable;
+uniform sampler2D valley:filter_linear,repeat_disable;
 uniform sampler2D passage:filter_linear,repeat_disable;
 uniform sampler2D pages:source_color,filter_linear_mipmap,repeat_disable;
 varying vec2 cell;
@@ -18,6 +19,12 @@ void vertex(){
   float road_dist=textureLod(passage,(zone_ridge+.5)/vec2(896.,1328.),0.).r*12.75;
   if(road_dist<12.)origin.y=dot(textureLod(ridge_grid,((origin.xz+vec2(7680.,11324.))*.25+.5)/vec2(2049.,2177.),0.).rg,vec2(1.9921875,510.))-.27;
   if(road_dist<4.6 || distance(origin.xz,vec2(-6324.,-6836.))<32. || distance(origin.xz,vec2(-6270.,-7378.))<11.) origin.y-=128.;
+ }
+ vec2 valley_pos=origin.xz+vec2(4320.,10848.);
+ if(all(greaterThanEqual(valley_pos,vec2(0.))) && all(lessThan(valley_pos,vec2(3712.,2384.)))){
+  float cleared=textureLod(valley,(valley_pos+.5)/vec2(3712.,2384.),0.).g;
+  origin.y=dot(textureLod(ridge_grid,((origin.xz+vec2(7680.,11324.))*.25+.5)/vec2(2049.,2177.),0.).rg,vec2(1.9921875,510.))-.28;
+  if(cleared>.46)origin.y-=335.;
  }
  vec3 dif=CAMERA_POSITION_WORLD-origin;
  float dist=length(dif);

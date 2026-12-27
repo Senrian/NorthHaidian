@@ -24,7 +24,7 @@ func install(host)->void:
 	hide()
 
 func _process(_dt:float)->void:
-	visible=(lake.race>=0 or lake.skiff.passage) and not lake.suspended() and h.hud.hud_root.visible and not h.busy_capture
+	visible=(lake.race>=0 or (lake.skiff.passage and not lake.skiff.quiet)) and not lake.suspended() and h.hud.hud_root.visible and not h.busy_capture
 	if visible:queue_redraw()
 
 func _text(origin:Vector2,txt:String,sz:int,ink:Color,strong:=false)->void:
@@ -37,7 +37,8 @@ func _draw()->void:
 	var cx:=size.x*.5
 	if boat.passage:
 		var centre:=Vector2(185,143)
-		draw_style_box(panel,Rect2(26,26,318,223))
+		var guiding:bool=not active and boat.guide_pier>=0
+		draw_style_box(panel,Rect2(26,26,318,260 if guiding else 226))
 		_text(Vector2(44,56),"芦 雪 潭    /    北 ↑",16,GOLD,true)
 		_text(Vector2(218,56),"%4.1f  km/h"%(absf(boat.speed)*3.6),17,PAPER,true)
 		draw_set_transform(centre)
@@ -47,24 +48,38 @@ func _draw()->void:
 			var q:Vector2=Sites.PIERS[j]
 			var lit:=j==0 or bool(int(h.market.account.data.lake_lights)&(1<<(j-1)))
 			draw_circle(q,5.,GOLD if lit else PAPER,true,-1.,true)
-			_text(q+[Vector2(8,14),Vector2(-43,5),Vector2(9,13),Vector2(10,5),Vector2(10,5)][j],["船行","水车","茶亭","风铃","灯台"][j],14,GOLD if lit else PAPER)
+			_text(q+[Vector2(8,14),Vector2(-43,5),Vector2(9,13),Vector2(10,5),Vector2(10,5)][j],["船行","水车","茶亭","风铃","灯台"][j],16,GOLD if lit else PAPER,true)
 		if active:
 			var path:=PackedVector2Array([boat.at])
 			path.append_array(lake.gates.slice(lake.index))
 			draw_polyline(path,Color("ffcc7da2"),1.65,true)
 			draw_arc(lake.gates[lake.index],7,0,TAU,24,GOLD,2.,true)
+		elif guiding:
+			var destination:Vector2=Sites.local_point(boat.guide_pier,-8.5)
+			draw_arc(Sites.PIERS[boat.guide_pier],9.,0,TAU,32,GOLD,1.7,true)
+			draw_set_transform(Vector2.ZERO)
+			var bearing:=Vector2(-sin(boat.head),-cos(boat.head)).angle_to(destination-boat.at)
+			_text(Vector2(44,269),"%s   %d 米   ·   N 换岸"%[Sites.NAMES[boat.guide_pier],ceili(boat.at.distance_to(destination))],16,PAPER,true)
+			draw_set_transform(Vector2(312,263),bearing)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-12),Vector2(-7,8),Vector2(0,4),Vector2(7,8)]),GOLD)
 		draw_set_transform(centre+boat.at,-boat.head)
 		draw_colored_polygon(PackedVector2Array([Vector2(0,-10),Vector2(-6,7),Vector2(0,4),Vector2(6,7)]),MINT)
 		draw_set_transform(Vector2.ZERO)
 		var j:int=boat.dock()
-		var line:="W 前进    S 倒桨    A / D 转向    Shift 快划    空格 停船    C 看船头    Esc 返回"
-		if boat.bump:line="浅水或木桩挡住了船    S 倒桨后再转向"
-		elif j>=0:line="E 登上%s    W 起桨    A / D 转向    "%Sites.NAMES[j]+("R 短线    Shift + R 环湖" if j==0 and not active else "Esc 返回出发处")
-		var width:=face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+48
-		draw_style_box(panel,Rect2(cx-width*.5,size.y-93,width,53))
-		_text(Vector2(cx-width*.5+24,size.y-59),line,18,PAPER)
+		var line:=""
+		if boat.bump:
+			line="船尾靠岸了    W 向前划离" if boat.reverse_bump else "遇到浅水或木桩    S 倒桨后再转向"
+		elif j>=0 and not active:
+			line="E 登上%s    W 起桨    A / D 转向    "%Sites.NAMES[j]+("R 短线    Shift + R 环湖" if j==0 else "Esc 返回出发处")
+			line+="    H 隐藏提示"
+		elif not active and boat.hints_for>0.:
+			line="Shift 快划    空格 停船    C 看船头    M 地图    N 选码头    H 隐藏提示    Esc 返回"
+		if not line.is_empty():
+			var width:=face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+48
+			draw_style_box(panel,Rect2(cx-width*.5,size.y-93,width,53))
+			_text(Vector2(cx-width*.5+24,size.y-59),line,19,PAPER)
 		if not active:
-			_text(Vector2(44,236),lake.status(),14,MINT)
+			_text(Vector2(44,238),lake.status(),15,MINT)
 			return
 	var q:Vector2=lake.gates[lake.index]
 	var p:Vector2=boat.at if boat.passage else Vector2(h.player.position.x,h.player.position.z)

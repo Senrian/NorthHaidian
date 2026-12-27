@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://shaders/autumn.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
+uniform sampler2D valley_path:filter_linear,repeat_disable;
 uniform sampler2D passage:filter_linear,repeat_disable;
 uniform sampler2D grid : filter_linear, repeat_disable;
 uniform sampler2D landcover : filter_linear,repeat_disable;
@@ -153,6 +154,25 @@ void fragment(){
  float shade_tree=texture(canopy,trees+shift).r;
  shade_tree=mix(shade_tree,.65*shade_tree+.35*texture(canopy,trees+shift*1.59).r,evening);
  col*=mix(vec3(1.),vec3(.28,.34,.41),clamp(.56*contact+.84*shade_tree,0.,1.)*smoothstep(5.6,16.,d));
+ vec2 local_ne=p+vec2(4320.,10848.);
+ if(all(greaterThan(local_ne,vec2(0.))) && all(lessThan(local_ne,vec2(3712.,2384.)))){
+  vec2 trail=textureLod(valley_path,(local_ne+.5)/vec2(3712.,2384.),0.).rg;
+  float edge=trail.r*12.75+(clod-.5)*.43+(breakup-.5)*.29;
+  float foot=step(-2000.,p.x)*smoothstep(-10196.,-10143.,p.y);
+  float width=mix(1.53,2.75,foot);
+  float lane=1.-smoothstep(width-.52,width+.37,edge);
+  float rut=1.-smoothstep(.0,.51,abs(trail.r*12.75-1.03));
+  vec3 grit=texture(rock,p*.466).rgb;
+  vec3 dirt=mix(loam*vec3(1.46,1.27,1.11),grit*.89,.23+.34*clod);
+  dirt*=mix(.79,1.13,scatter)*(.98-.15*rut*foot)*(1.-wet*.32);
+  vec3 yard=mix(loam,texture(grass,p*.276).rgb*vec3(.58,.76,.49),smoothstep(.18,.76,clod+.28*breakup));
+  if(p.x< -2000.) yard=mix(texture(grass,p*.196).rgb*vec3(.73,.93,.52),yard,.19+.35*clod);
+  float court=(1.-smoothstep(54.,63.,abs(p.y+9680.)))*(1.-smoothstep(62.,72.,abs(p.x+1024.)));
+  yard=mix(yard,loam*vec3(1.15,1.06,.94),court*.72);
+  col=mix(col,yard*(.72+.49*breakup)*(1.-.31*wet),trail.g*.81);
+  col=mix(col,dirt,lane);
+  rough=mix(rough,.95-wet*.42,lane);
+ }
  col*=1.-.41*shade.b;
  ALBEDO=col*mix(vec3(1.),vec3(.46,.58,.74),(use_path?mountain_shadow(p):mix(shade.r,shade.g,evening))*smoothstep(104.,252.,dist));
  NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);

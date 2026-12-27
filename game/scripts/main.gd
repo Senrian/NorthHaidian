@@ -133,7 +133,7 @@ var ambience:=preload("res://scripts/ambience.gd").new()
 
 func _ready() -> void:
 	_parse_args()
-	get_window().title="京北行记 · 海淀北部漫游    /    山湖篇"
+	get_window().title="京北行记 · 槐溪谷    /    "+str(ProjectSettings.get_setting("application/config/version",""))
 	add_child(window_guard)
 	window_guard.install(self)
 	if _shot_mode and _shot_size != Vector2i.ZERO:
@@ -224,8 +224,13 @@ func _ready() -> void:
 
 	# Don't compile and draw the campus first when the trip starts on the lake.
 	var entry_flags:=Array(OS.get_cmdline_user_args()).filter(func(arg:String):return arg not in ["--safe","--high","--balanced","--rain","--autumn","--shower"])
-	var lake_start:=entry_flags.is_empty() or entry_flags.has("--lake")
-	if lake_start:
+	var valley_id:=7 if "--taiwoo" in entry_flags else (11 if "--haituo" in entry_flags else (15 if "--fish" in entry_flags else 2))
+	var valley_start:=valley_id!=2 or entry_flags.is_empty() or entry_flags.has("--valley")
+	var lake_start:=entry_flags.has("--lake")
+	if valley_start:
+		var valley_entry:=preload("res://scripts/ne_sites.gd").landing(valley_id)
+		player.set_view(valley_entry,valley_entry+Vector3.FORWARD)
+	elif lake_start:
 		var berth:=preload("res://scripts/lake_sites.gd").landing(0)
 		player.set_view(berth,berth+Vector3.FORWARD)
 	await load_stage(100,"地图与行记已就绪")
@@ -237,7 +242,13 @@ func _ready() -> void:
 		boot_layer = null
 	await get_tree().process_frame
 
-	player.arrived.connect(func():hud.show_toast("已到瞭望台木梯下" if player.branch==4 else "已回到北岭登山口" if player.branch==5 else "已走完西山道" if player.branch>=2 else "已抵达望京楼    按 Enter 登楼远眺",4.))
+	player.arrived.connect(func():hud.show_toast("已到海坨山草甸" if player.branch==8 else "已回到海坨山谷" if player.branch==9 else "已到云岫台" if player.branch==6 else "已回到南坡梯田" if player.branch==7 else "已到瞭望台木梯下" if player.branch==4 else "已回到北岭登山口" if player.branch==5 else "已走完西山道" if player.branch>=2 else "已抵达望京楼    按 Enter 登楼远眺",4.))
+	if _shot_mode and OS.get_cmdline_user_args().has("--valley-test"):
+		await preload("res://scripts/ne_check.gd").new().run(self)
+		await life.highlands.lift.verify(self)
+		print("[Highlands] failures ",failures)
+		get_tree().quit(0 if failures.is_empty() else 2)
+		return
 	if _shot_mode and OS.get_cmdline_user_args().has("--lake-test"):
 		await preload("res://scripts/lake_check.gd").new().run(self)
 		get_tree().quit(0 if failures.is_empty() else 2)
@@ -365,7 +376,7 @@ func _ready() -> void:
 	var start_bike:=OS.get_cmdline_user_args().has("--ride-start")
 	var start_yq:=OS.get_cmdline_user_args().has("--yanqing")
 	var start_wall:=OS.get_cmdline_user_args().has("--greatwall")
-	if not lake_start:_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
+	if not lake_start and not valley_start:_focus_landmark(59 if start_bike else (39 if sunset_walk else (54 if start_yq else (53 if start_wall else START_INDEX))), false, false)
 	var wall_start:=OS.get_cmdline_user_args().has("--walk-wall")
 	var pass_start:=OS.get_cmdline_user_args().has("--walk-pass")
 	if wall_start or pass_start:_focus_landmark(50 if pass_start else 52,false,false)
@@ -409,6 +420,10 @@ func _ready() -> void:
 			hud.skip_intro()
 			preview_stop("city",0)
 			hud.book.map.region_focus(113)
+		elif valley_start:
+			hud.skip_intro()
+			preview_stop("valley",valley_id)
+			if valley_id==2:hud.book.map.region_focus(124)
 		elif lake_start:
 			hud.skip_intro()
 			preview_stop("lake",0)
@@ -475,9 +490,9 @@ func _show_boot() -> void:
 	var sans:Font=load("res://assets/fonts/NotoSansSC-VF.ttf")
 	var book:=Mats.text_face(serif,680)
 	var type:=Mats.text_face(sans,520)
-	_boot_line(v,"京  北  行  记    /    山  湖  篇",type,23,Color("f4ce92"))
+	_boot_line(v,"京  北  行  记    /    槐  溪  谷",type,23,Color("f4ce92"))
 	_boot_line(v,"海淀北部漫游",book,79,Color("fffcf1"))
-	_boot_line(v,"从南埠借条船，去湖心点一盏灯。",type,25,Color("f5f0e2"))
+	_boot_line(v,"穿过村口的晒场，沿溪上山看云。",type,25,Color("f5f0e2"))
 	var space:=Control.new()
 	space.custom_minimum_size=Vector2(.0,52.)
 	v.add_child(space)
@@ -579,7 +594,9 @@ func _input(event:InputEvent)->void:
 					get_viewport().set_input_as_handled()
 			return
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M and not event.ctrl_pressed and not event.alt_pressed:
-			preview_stop("nearest",-1)
+			if life.fishing:life.fishing.cancel()
+			if life.lake.skiff.passage:life.lake.skiff.read_key(event)
+			else:preview_stop("nearest",-1)
 			get_viewport().set_input_as_handled()
 			return
 		if life.consume(event):
@@ -682,7 +699,7 @@ func _handle_key(keycode: int,ctrl:=false,shift:=false) -> void:
 			elif player.west_hike(Input.is_key_pressed(KEY_SHIFT)) or player.begin_hike(world.map_data.get("trails",[]),int(Input.is_key_pressed(KEY_SHIFT))):
 				_mouse_free=false
 				_update_mouse()
-				hud.show_toast(("北岭步道" if player.branch>=4 else "西山道" if player.branch>=2 else ("北脊支路" if player.branch else "东门主路"))+"    Shift 加速    Enter 暂停    WASD 接管",3.)
+				hud.show_toast(("海坨山道" if player.branch>=8 else "槐溪山道" if player.branch>=6 else "北岭步道" if player.branch>=4 else "西山道" if player.branch>=2 else ("北脊支路" if player.branch else "东门主路"))+"    Shift 加速    Enter 暂停    WASD 接管",3.)
 			else:
 				hud.show_toast("请回到山路上，或按 M 选择西山、百望山和长城步道")
 		KEY_END:
@@ -742,6 +759,7 @@ func preview_stop(kind:String,id:int)->void:
 		"shop":slot=98+id
 		"west":slot=101+id
 		"city":slot=113+id
+		"valley":slot=preload("res://scripts/ne_sites.gd").FIRST+id
 		"lake":slot=preload("res://scripts/lake_sites.gd").FIRST+id
 		"bookmark":slot=preload("res://scripts/scenery_index.gd").COUNT
 	hud.set_bigmap_visible(true,slot)
@@ -762,7 +780,8 @@ func travel_from_map(slot:int)->void:
 	elif slot<101:life.market.arrive(slot-98)
 	elif slot<113:world.west.arrive(slot-101)
 	elif slot<preload("res://scripts/lake_sites.gd").FIRST:preload("res://scripts/city_district.gd").arrive(life,slot-113)
-	else:life.lake.arrive(slot-preload("res://scripts/lake_sites.gd").FIRST)
+	elif slot<preload("res://scripts/ne_sites.gd").FIRST:life.lake.arrive(slot-preload("res://scripts/lake_sites.gd").FIRST)
+	else:preload("res://scripts/ne_sites.gd").arrive(life,slot-preload("res://scripts/ne_sites.gd").FIRST)
 	hud.book.entered(slot)
 
 

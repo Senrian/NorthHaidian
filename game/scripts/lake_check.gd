@@ -22,11 +22,35 @@ func run(m)->void:
 	m._expect(h.choose()=="tarn_boat0","boarding prompt on arrival")
 	m._expect(h.interact() and boat.passage and p.frozen,"embark")
 	var old:Vector2=boat.at
-	m.preview_stop("nearest",-1)
+	var key:=InputEventKey.new()
+	key.pressed=true
+	key.keycode=KEY_N
+	m._expect(boat.read_key(key) and boat.guide_pier==0,"choose home pier")
+	key.keycode=KEY_H
+	m._expect(boat.read_key(key) and boat.quiet,"hide boat overlay")
+	boat.read_key(key)
+	m._expect(not boat.quiet,"restore boat overlay")
+	key.keycode=KEY_N
+	boat.read_key(key)
+	key.keycode=KEY_M
+	m._expect(boat.read_key(key) and lake.suspended() and book.selected==S.FIRST+1,"map from boat")
 	await m._wait_frames(3)
 	m._expect(boat.at==old and boat.passage,"boat paused")
 	book._close()
 	boat.set_process(false)
+	m._expect(boat.passage and not lake.suspended(),"resume without landing")
+	# Compare a one-second glide with a deliberate stop from the same speed.
+	for j in 120:boat.steer(1./60.,1.,0.,false)
+	for j in 60:boat.steer(1./60.,0.,0.,false)
+	m._expect(boat.speed>1. and boat.drive<.01,"glide with feathered oars")
+	boat.at_anchor=true
+	for j in 60:boat.steer(1./60.,0.,0.,false)
+	m._expect(boat.speed==0.,"skiff brake")
+	boat._moor(0)
+	for j in 110:boat.steer(1./60.,-1.,0.,false)
+	m._expect(boat.bump and boat.reverse_bump and boat._allowed(boat.at),"stern contact")
+	boat._moor(0)
+	m._expect(m.world.west.copses.size()>0,"load hillside forest")
 	for j in 2:
 		lake.start_water(j)
 		if graphics:
@@ -35,7 +59,14 @@ func run(m)->void:
 			boat._pose(0.)
 			boat._pose(.2)
 			await m._capture("regatta"+str(j))
-			if j==0:await _measure(m,"南埠起桨")
+			if j==0:
+				await _measure(m,"南埠起桨")
+				lake.cancel()
+				boat.guide_pier=1
+				await m._capture("navigator")
+				boat.quiet=true
+				await m._capture("rowing")
+				lake.start_water(j)
 		var count:=0
 		while lake.race>=0 and count<18000:
 			var aim:Vector2=lake.gates[lake.index]-boat.at

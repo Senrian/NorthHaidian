@@ -162,11 +162,14 @@ func install(h)->void:
   var count:=grove.get_32()
   chunks[id]=Vector2i(grove.get_position(),count)
   grove.seek(grove.get_position()+count*96)
+ _load_copses()
  var here:Vector3=h.player.position
  sync(Vector2(here.x,here.z))
  preload("res://scripts/west_falls.gd").install(h,self)
+ await h.main.load_stage(79,"山村院落与松风古寺")
  preload("res://scripts/west_hamlet.gd").install(h,self)
  preload("res://scripts/west_temple.gd").install(h,self)
+ await h.main.load_stage(81,"芦雪潭与林下植被")
  preload("res://scripts/west_tarn.gd").install(h,self)
  preload("res://scripts/west_beacon.gd").install(h,self)
  preload("res://scripts/west_path.gd").install(h,self)
@@ -190,6 +193,45 @@ func _collision(k:Vector2i)->void:
  add_child(body)
  near_shapes[k]=body
 
+# Keep slope plantings in the same streaming cells as the original forest.
+# A single set of positions drives the close meshes, silhouettes and ground cover.
+var copses:={}
+func _load_copses()->void:
+ var f:=FileAccess.open("res://field/lake_copses.bin",FileAccess.READ)
+ if not f or f.get_buffer(4).get_string_from_ascii()!="PINE":return
+ var bytes:=f.get_32()
+ var cells:=f.get_32()
+ var cover:=f.get_buffer(bytes).decompress(1024*1024,FileAccess.COMPRESSION_DEFLATE)
+ if cover.size()!=1024*1024:return
+ var image:=Image.create_from_data(1024,1024,false,Image.FORMAT_R8,cover)
+ image.generate_mipmaps()
+ material.set_shader_parameter("canopy",ImageTexture.create_from_image(image))
+ var total:=0
+ for i in cells:
+  var k:=Vector2i(f.get_32(),f.get_32())
+  var count:=f.get_32()
+  var group:=f.get_buffer(count*32).to_float32_array()
+  var cards:=PackedFloat32Array()
+  cards.resize(count*16)
+  for j in count:
+   var t:=j*16
+   var a:=j*8
+   cards[t]=1.
+   cards[t+5]=1.
+   cards[t+10]=1.
+   cards[t+3]=group[a]
+   cards[t+7]=group[a+1]
+   cards[t+11]=group[a+2]
+   cards[t+12]=group[a+3]
+   cards[t+13]=group[a+7]/10.5
+   cards[t+14]=group[a+7]/11.45
+   cards[t+15]=group[a+6]
+  if not chunks.has(k):chunks[k]=Vector2i.ZERO
+  copses[k]=[group,cards]
+  total+=count
+ f.close()
+ print("[West] ",total," slope trees in ",cells," tiles")
+
 func _cards(k:Vector2i)->void:
  if distant.has(k):return
  var pair:Vector2i=chunks[k]
@@ -198,8 +240,10 @@ func _cards(k:Vector2i)->void:
  mm.transform_format=MultiMesh.TRANSFORM_3D
  mm.use_custom_data=true
  mm.mesh=woods
- mm.instance_count=pair.y
- mm.buffer=grove.get_buffer(pair.y*64).to_float32_array()
+ var cards:=grove.get_buffer(pair.y*64).to_float32_array() if pair.y else PackedFloat32Array()
+ if copses.has(k):cards.append_array(copses[k][1])
+ mm.instance_count=cards.size()/16
+ mm.buffer=cards
  var inst:=MultiMeshInstance3D.new()
  inst.multimesh=mm
  inst.extra_cull_margin=15.
@@ -211,7 +255,8 @@ func _trees(k:Vector2i)->void:
  if close.has(k) or not chunks.has(k):return
  var pair:Vector2i=chunks[k]
  grove.seek(pair.x)
- var trees:=grove.get_buffer(pair.y*32).to_float32_array()
+ var trees:=grove.get_buffer(pair.y*32).to_float32_array() if pair.y else PackedFloat32Array()
+ if copses.has(k):trees.append_array(copses[k][0])
  var batches:={}
  for i in range(0,trees.size(),8):
   var pos:=Vector3(trees[i],trees[i+1],trees[i+2])
@@ -281,7 +326,9 @@ func _process(dt:float)->void:
  _next-=dt
  if _next<=0.:
   _next=.18
-  var p:Vector3=hub.player.position
+  # While rowing the controller remains at the pier for a safe return.
+  # Stream near branches at the moving eye instead of the original mooring.
+  var p:Vector3=hub.player.camera.global_position if hub.lake.skiff.passage else hub.player.position
   sync(Vector2(p.x,p.z))
   if season!=hub.world.weather:
    season=hub.world.weather

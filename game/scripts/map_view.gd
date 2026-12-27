@@ -418,6 +418,11 @@ func _draw() -> void:
 				draw_polyline(track,Color("859393"),1.25,true)
 		for wall in md.get("walls",[]):
 			if wall.size()>1:draw_polyline(_points(wall),Color("dbc8a7"),clampf(4.*_s,1.6,6.),true)
+		if world.north and region.intersects(world.north.VALLEY):
+			for path in [world.north.valley,world.north.alpine]:
+				var route_ne:=_overview_line(path)
+				draw_polyline(route_ne,Color("202e29"),5.4,true)
+				draw_polyline(route_ne,Color("f3c47e"),2.85,true)
 		if world.north and world.north.ridge.size()>0 and region.intersects(Rect2(-6848.,-8076.,896.,1328.)):
 			var hike:=_overview_line(world.north.ridge)
 			draw_polyline(hike,Color("142821"),4.6,true)
@@ -820,6 +825,9 @@ func region_focus(index:int)->void:
 	elif index==-2 and player:
 		center=Vector2(player.position.x,player.position.z)
 		zoom=12.2 if center.y> -2620. else 7.9
+	elif index==124:
+		center=Vector2(-1110.,-9926.)
+		zoom=clampf(535./(_fit_scale()*1200.),1.,MAX_ZOOM)
 	elif index==113:
 		center=Vector2(-865.,-480.)
 		zoom=5.17
@@ -842,6 +850,10 @@ func focus_site(index:int)->void:
 	center=data[index].pos
 	var target:=14.6 if center.y> -2620. else 10.9
 	if data[index].get("group","") in ["室内","摄影","山水","足迹"]:target=24.
+	if data[index].get("group","") in ["东北","山镇","钓鱼"]:
+		zoom=31. if index in [124,125,126,127] else 19.
+		queue_redraw()
+		return
 	if data[index].get("group","")=="西山":target=6.8
 	if data[index].get("group","")=="山湖":
 		if data[index].category=="boat":

@@ -10,8 +10,8 @@ const FORWARD:=Vector3.RIGHT
 const LATERAL:=Vector3.BACK
 const COUNT:=7
 const CENTERS:=[Vector3(-978.,.102,-1980.),Vector3(212.,.099,-2073.),
-	Vector3(-6088.,93.103,-10180.70),Vector3(-1465.,.107,-1440.)]
-const LIMITS:=[Vector2(260.,198.),Vector2(169.,172.),Vector2(246.,149.),Vector2(284.,184.)]
+	Vector3(-6088.,93.103,-10180.70),Vector3(-1465.,.107,-1440.),preload("res://scripts/lake_sites.gd").ORIGIN]
+const LIMITS:=[Vector2(260.,198.),Vector2(169.,172.),Vector2(246.,149.),Vector2(284.,184.),Vector2(210.,151.)]
 # The first crossing clears both Yu lake boat landings. The low legs at
 # Shahe and Xiadu keep all seven birds outside the ends of the boardwalks.
 const PATHS:=[
@@ -33,7 +33,15 @@ const PATHS:=[
 	Vector3(-5740.,45.,-10260.)],
 	[Vector3(-1360.,39.,-1710.),Vector3(-1310.,24.,-1578.),Vector3(-1280.,12.,-1526.),
 	Vector3(-1264.,6.,-1479.),Vector3(-1259.,3.4,-1438.),Vector3(-1266.,4.4,-1395.),
-	Vector3(-1301.,14.,-1346.),Vector3(-1388.,32.,-1270.),Vector3(-1452.,48.,-1211.)]
+	Vector3(-1301.,14.,-1346.),Vector3(-1388.,32.,-1270.),Vector3(-1452.,48.,-1211.)],
+	# Luxue Tan: skim between the southern berths and the beacon, climb above
+	# the wheel enclosure and pass the tea pavilion on the northern leg.
+	[Vector3(-6162.,48.,-2049.),Vector3(-6085.,22.,-2033.),Vector3(-6043.,14.,-2037.),
+	Vector3(-6010.,7.4,-2040.),Vector3(-5972.,4.8,-2044.),Vector3(-5925.,3.65,-2046.),
+	Vector3(-5881.,3.9,-2047.),Vector3(-5831.,6.1,-2046.),Vector3(-5800.,11.,-2054.),
+	Vector3(-5778.,16.,-2080.),Vector3(-5790.,13.,-2127.),Vector3(-5834.,6.3,-2138.),
+	Vector3(-5870.,4.1,-2130.),Vector3(-5910.,3.62,-2117.),Vector3(-5965.,4.3,-2111.),
+	Vector3(-6010.,7.1,-2117.),Vector3(-6080.,22.,-2143.),Vector3(-6153.,46.,-2194.)]
 ]
 const SIZES:=[1.,.918,.967,.948,.976,.909,.952]
 const LAGS:=[0.,2.68,2.09,5.14,4.61,8.115,7.04]
@@ -64,8 +72,8 @@ var poll:=0.
 var cycle:=0
 var requested:=false
 var prepared:=false
-var cooldown:=PackedFloat32Array([0.,0.,0.,0.])
-var encounters:=PackedInt32Array([0,0,0,0])
+var cooldown:=PackedFloat32Array()
+var encounters:=PackedInt32Array()
 
 class Goose extends Skeleton3D:
 	var body:=MeshInstance3D.new()
@@ -83,6 +91,8 @@ static func install(h)->Node3D:
 	var sky:=new()
 	sky.name="Migrants"
 	sky.host=h
+	sky.cooldown.resize(CENTERS.size())
+	sky.encounters.resize(CENTERS.size())
 	sky.visible=false
 	h.world.add_child(sky)
 	return sky
@@ -105,6 +115,10 @@ func _season()->int:
 func _scan(eye:Vector3)->void:
 	var period:=_season()
 	var water:=_zone(eye) if period else -1
+	# Let the player actually see the first crossing after closing the map.
+	if water==4 and (host.hud.bigmap_visible or host.hud.guide_visible or host.main.atlas_open):
+		if active<0:waiting=-1
+		return
 	if not period and host.world.weather<2 and host.world.is_visible_in_tree():cycle=0
 	if period!=0 and period!=cycle:
 		if active>=0:_end()
@@ -160,6 +174,11 @@ func _process(delta:float)->void:
 		_end()
 		return
 	_animate(eye)
+
+func _exit_tree()->void:
+	if requested:
+		ResourceLoader.load_threaded_get(MODEL)
+		requested=false
 
 func _prepare(lib:Resource)->void:
 	requested=false

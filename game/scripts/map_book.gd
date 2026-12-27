@@ -8,7 +8,7 @@ const LINE:=Color("42564f")
 const DARK:=Color("12221f")
 const BASE:=Color("1b302b")
 const HOVER:=Color("38574a")
-const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","山湖","足迹"]
+const CATEGORIES:=["全部","山水","室内","摄影","地标","生活","西山","商场","山湖","东北","山镇","钓鱼","足迹"]
 var hud
 var m
 var map
@@ -135,15 +135,15 @@ func setup(parent_hud)->void:
  _label("京 北 舆 图",26,9,208,60,31,PAPER,"serif_bold")
  _label("海淀  /  昌平  /  延庆",217,21,179,40,16,MUTED)
  for i in CATEGORIES.size():
-  filters.append(_action(CATEGORIES[i],396+66*i,18,60,40,_filter.bind(i),18))
+  filters.append(_action(CATEGORIES[i],378+53*i,18,50,40,_filter.bind(i),18))
  counter=_label("",1071,18,151,40,17,GOLD)
  _action("背包",1223,18,77,40,_inventory)
  _action("京北行记",1310,18,100,40,_journal)
  _action("关闭   Esc",1422,18,107,40,_close)
- var points:=[["全图",-1],["我的位置",-2],["清华园",0],["百望山",39],["西山",101],["北岭",110],["玉河",42],["沙河",45],["南口",48],["居庸关",50],["八达岭",52],["延庆",54]]
+ var points:=[["全图",-1],["我的位置",-2],["清华园",0],["百望山",39],["西山",101],["北岭",110],["玉河",42],["沙河",45],["南口",48],["居庸关",50],["八达岭",52],["延庆",54],["槐溪谷",124]]
  var x:=24
  for pair in points:
-  var width:=27+18*str(pair[0]).length()
+  var width:=23+18*str(pair[0]).length()
   var b:=_action(pair[0],x,93,width,38,_region.bind(pair[1]))
   regions.append(b)
   x+=width+7
@@ -216,7 +216,8 @@ func bind(owner_node)->void:
   elif i<101:_visited_points.append(Index.Market.landing(i-98))
   elif i<Index.City.FIRST:_visited_points.append(Index.West.landing(i-101))
   elif i<Index.Lake.FIRST:_visited_points.append(Index.City.STARTS[i-Index.City.FIRST])
-  else:_visited_points.append(Index.Lake.landing(i-Index.Lake.FIRST))
+  elif i<Index.Valley.FIRST:_visited_points.append(Index.Lake.landing(i-Index.Lake.FIRST))
+  else:_visited_points.append(Index.Valley.landing(i-Index.Valley.FIRST))
  if not m._shot_mode and not m._selftest:_logfile="user://journey_stamps.json"
  _load_stamps()
 
@@ -311,11 +312,11 @@ func _set_text_empty()->void:
 
 func _region(i:int)->void:
  _set_text_empty()
- group="西山" if i in [101,110] else ""
+ group="东北" if i==Index.Valley.FIRST else ("西山" if i in [101,110] else "")
  map.region_focus(i)
  var j:=-2
  for k in regions.size():
-  j=[-1,-2,0,39,101,110,42,45,48,50,52,54][k]
+  j=[-1,-2,0,39,101,110,42,45,48,50,52,54,124][k]
   _highlight(regions[k],j==i)
  _refresh(i if i>=0 else -1,false)
 
@@ -325,6 +326,8 @@ func _filter(i:int)->void:
  _refresh(Index.Lake.FIRST if group=="山湖" else -1,true)
  if group=="西山":map.region_focus(101)
  if group=="商场":map.region_focus(Index.City.FIRST)
+ if group=="东北":map.region_focus(Index.Valley.FIRST)
+ if group in ["山镇","钓鱼"]:map.focus_site(selected)
 
 func _query(text:String)->void:
  if text!=findbox.text:findbox.text=text
@@ -365,7 +368,7 @@ func open_at(i:=-1)->void:
  _moving=false
  map.dragging=false
  var recovery:=i==Index.COUNT
- group="足迹" if recovery else ("山湖" if i>=Index.Lake.FIRST else ("商场" if i>=Index.City.FIRST else ("西山" if i>=101 else "")))
+ group="足迹" if recovery else (rows[i].group if i>=101 and i<Index.COUNT else "")
  map.region_focus(-2)
  for j in regions.size():_highlight(regions[j],i==-1 and j==1)
  _refresh(i,i>=0)
@@ -487,6 +490,7 @@ func _choose(i:int,move:bool)->void:
  picture.show()
  if row.photo>=0:
   var f:="res://assets/scenery/%02d.bin"%row.photo
+  if row.group in ["东北","山镇","钓鱼"]:f="res://field/%d.bin"%row.photo
   if row.group=="山湖":
    f="res://field/%d.bin"%row.photo
    if not FileAccess.file_exists(f):f="res://assets/scenery/108.bin"

@@ -128,6 +128,8 @@ func start_water(id:int)->void:
 		h.hud.show_toast("请回到南埠船行，从灯桩前出发",rules.noticeSec)
 		return
 	skiff._moor(0)
+	skiff.quiet=false
+	skiff.guide_pier=-1
 	h._view_angles=Vector2(-.16,0)
 	gates=PackedVector2Array(Sites.WATER[id])
 	_start(id)

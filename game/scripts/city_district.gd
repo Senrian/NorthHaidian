@@ -16,6 +16,16 @@ static func install(h)->void:
  _gallery(shoppers)
  _market(shoppers)
  _arcade(shoppers)
+ if h.world.north:
+  shoppers.add_route(PackedVector3Array([Vector3(-1025.2,96.035,-9633),Vector3(-1025.2,96.035,-9726)]),5,.65)
+  shoppers.add_route(PackedVector3Array([Vector3(-1070,96.03,-9681),Vector3(-978,96.03,-9681)]),5,.64)
+  for item in [[-1044.,-9692.,1.],[-1006.,-9668.,-.36],[-1017.,-9686.5,2.12]]:
+   shoppers.stationary(Vector3(item[0],96.03,item[1]),item[2],2,false)
+  for side in [-1.,1.]:
+   shoppers.add_route(PackedVector3Array([Vector3(-2473,108.09,-8912+side*1.84),Vector3(-2323,108.09,-8912+side*1.84)]),8,.88)
+  for item in [[20.,8.,1.],[-11.,-9.,-.5],[42.,-6.,3.],[-29.,6.,.8]]:
+   shoppers.stationary(Vector3(-2400+item[0],108.08,-8912+item[1]),item[2],1,false)
+  shoppers.add_route(PackedVector3Array([Vector3(-3876.3,115.04,-10017),Vector3(-3876.3,115.04,-9779)]),7,.76)
  await h.main.load_stage(90,"中关村 · 栖光里")
  preload("res://scripts/city_gallery.gd").install(h)
  await h.main.load_stage(92,"山前商业街 · 杏溪里")

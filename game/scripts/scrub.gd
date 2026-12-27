@@ -114,7 +114,7 @@ func _exclude(r:Rect2)->void:
 func _process(_delta:float)->void:
 	if not is_instance_valid(_player) or not _north:return
 	var pos:=_player.global_position
-	if pos.z> -2500. or pos.z< -9660.:
+	if pos.z> -2500. or (pos.z< -9660. and not _north.VALLEY.has_point(Vector2(pos.x,pos.z))):
 		if _running:
 			_running=false
 			_pending.clear()
@@ -225,13 +225,14 @@ func _woody(kind:int)->ArrayMesh:
 	return g.to_mesh()
 
 func _available(p:Vector2,bounds:Array)->bool:
+	if _north.valley_clear(p):return false
 	for r:Rect2 in bounds:
 		if r.has_point(p):return false
 	return true
 
 func _populate(key:Vector2i)->Node3D:
 	var origin:=Vector2(key)*CELL
-	if origin.y> -2620. or origin.y+CELL< -9502.:return null
+	if origin.y> -2620. or (origin.y+CELL< -9502. and not _north.VALLEY.intersects(Rect2(origin,Vector2.ONE*CELL))):return null
 	var bounds:Array=_reserve.get(key,[])
 	for r:Rect2 in bounds:
 		if r.encloses(Rect2(origin,Vector2.ONE*CELL)):return null
@@ -242,7 +243,7 @@ func _populate(key:Vector2i)->Node3D:
 	for iz in 8:
 		for ix in 8:
 			var p:=origin+Vector2(ix+_rng.randf(),iz+_rng.randf())*6.
-			if p.y> -2624. or p.y< -9498. or not _available(p,bounds):continue
+			if p.y> -2624. or (p.y< -9498. and not _north.VALLEY.has_point(p)) or not _available(p,bounds):continue
 			var dis:float=_north.road_distance(p.x,p.y)
 			if dis<8.13 or dis>159.:continue
 			var cover:=Color(.41,.0,.0,.0)

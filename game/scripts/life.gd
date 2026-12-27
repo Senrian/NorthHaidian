@@ -41,6 +41,8 @@ var _atlas_hint:=false
 var hand
 var yard
 var ferry
+var fishing
+var highlands
 var lake=preload("res://scripts/lake_journey.gd").new()
 var lantern
 var lens
@@ -97,7 +99,7 @@ func install(m)->void:
 	preload("res://scripts/islets.gd").install(self)
 	preload("res://scripts/creek.gd").install(self)
 	await main.load_stage(77,"西山道、山村与古寺")
-	preload("res://scripts/west_ground.gd").new().install(self)
+	await preload("res://scripts/west_ground.gd").new().install(self)
 	await main.load_stage(83,"北岭步道与渡船")
 	preload("res://scripts/meadow_air.gd").install(self)
 	ferry=preload("res://scripts/punt.gd").install(self)
@@ -105,7 +107,16 @@ func install(m)->void:
 	lens=preload("res://scripts/field_camera.gd").install(self)
 	guide_ids=stops.keys().slice(7)+stops.keys().slice(0,7)
 	market.prepare(self)
+	await main.load_stage(85,"环湖栈道与船行")
 	lake.install(self)
+	await main.load_stage(86,"槐溪山道与高山草甸")
+	highlands=preload("res://scripts/ne_district.gd").new()
+	add_child(highlands)
+	await highlands.install(self)
+	fishing=preload("res://scripts/valley_fishing.gd").new()
+	add_child(fishing)
+	fishing.install(self)
+	await main.load_stage(87,"湖面倒影")
 	preload("res://scripts/looking_glass.gd").install(self)
 	await main.load_stage(88,"街区与行人")
 	await preload("res://scripts/city_district.gd").install(self)
@@ -174,6 +185,8 @@ func sit(pos:Vector3,look:Vector3)->void:
 	active=""
 
 func stand()->void:
+	if fishing:fishing.cancel()
+	if highlands:highlands.cancel()
 	if not seated:return
 	if ferry and ferry.passage:ferry.abort()
 	if lake.skiff.passage:lake.skiff.abort()
@@ -189,6 +202,7 @@ func stand()->void:
 	_next=.1
 
 func reset()->void:
+	if fishing:fishing.cancel()
 	lake.cancel()
 	if decorating():yard.editor.stop()
 	if modal!="":close()
@@ -243,7 +257,7 @@ func interact()->bool:
 	return true
 
 func _process(delta:float)->void:
-	if lake.skiff.passage or busy_capture or decorating() or (lens and lens.active):return
+	if (fishing and fishing.active) or lake.skiff.passage or busy_capture or decorating() or (lens and lens.active):return
 	_cue_time=maxf(.0,_cue_time-delta)
 	if hint:hint.modulate.a=move_toward(hint.modulate.a,1. if _cue_time>.0 else .0,delta*3.)
 	if not main._input_ready and not main._shot_mode:return
@@ -273,6 +287,7 @@ func _process(delta:float)->void:
 			var v:Vector3=player.camera.to_local(actions[key].point)
 			var arrow:="身后" if v.z>0. and absf(v.x)<v.z else ("左侧" if v.x< -absf(v.z)*.57 else ("右侧" if v.x>absf(v.z)*.57 else "前方"))
 			line="%s   %.1f m    ·    %s"%[arrow,best,actions[key].title]
+	if highlands and highlands.in_lift():line="缆车行进中   ·   鼠标环顾   ·   E 返回出发站"
 	if ferry and ferry.passage:line=ferry.hint()
 	var cue:="seat" if seated else active
 	if ferry and ferry.passage:cue="anchor" if ferry.at_anchor else "crossing"
@@ -289,6 +304,7 @@ func _process(delta:float)->void:
 	hint.show()
 
 func consume(event:InputEvent)->bool:
+	if fishing and fishing.consume(event):return true
 	if lake.consume(event):return true
 	if lens and lens.consume(event):return true
 	if ferry and ferry.passage and ferry.read_key(event):

@@ -240,14 +240,20 @@ func _update_boat(_dt:float)->void:
 	var f:=(b-a).normalized()*direction
 	_pose_boat(p,f,SURFACE,_dt)
 
+func _rowing_input()->float:
+	return 1. if passage and not at_anchor else 0.
+
+func _oar_bias()->float:
+	return 0.
+
 func _pose_boat(p:Vector3,f:Vector3,surface_y:float,_dt:float)->void:
 	head=atan2(-f.x,-f.z)
-	var motion:=smoothstep(.04,1.54,speed)
+	var motion:=smoothstep(.04,1.54,absf(speed))
 	var pitch:=.0037*sin(clock_s*1.724)+.0064*motion*sin(cycle*TAU)
 	var roll:=.0111*sin(clock_s*1.543)+.0062*sin(clock_s*2.733+.11)+.0089*motion*cos(cycle*TAU)
 	skiff.global_position=p+Vector3.UP*(.0086*sin(clock_s*1.93)+.0068*sin(clock_s*4.74)+.0047*motion*sin(cycle*TAU))
 	skiff.global_rotation=Vector3(pitch,head,roll)
-	effort=move_toward(effort,1. if passage and not at_anchor else 0.,_dt*1.14)
+	effort=move_toward(effort,_rowing_input(),_dt*1.82)
 	if _preview and passage:effort=1.
 	var splash_now:=false
 	var phase:=TAU*cycle
@@ -255,11 +261,14 @@ func _pose_boat(p:Vector3,f:Vector3,surface_y:float,_dt:float)->void:
 		clothes.lap.visible=passage
 		clothes.coat.visible=passage
 		if passage:clothes.bend(cos(phase)*effort)
-	var dip:=lerpf(.157 if passage else .224,.277+.156*sin(phase),effort)
+	var bias:=_oar_bias()
 	for j in 2:
 		var signx:=1. if j==0 else -1.
 		var o:=paddles[j]
-		var sweep:=lerpf(-.297,.325*cos(phase)+.048,effort)*signx
+		# Shorten the stroke on the inside of a turn. The hands follow the actual grips.
+		var reach_scale:=1.-.79*maxf(0.,bias*signx)
+		var dip:=lerpf(.157 if passage else .224,.277+.156*sin(phase),effort*reach_scale)
+		var sweep:=lerpf(-.297,.325*cos(phase)+.048,effort*reach_scale)*signx
 		var feather:=smoothstep(.0,.54,sin(phase)+.066)
 		# Move the blade from feathered recovery to square at entry.
 		var basis:=Basis(Vector3.UP,sweep)*Basis(Vector3.BACK,-dip*signx)
@@ -284,7 +293,7 @@ func _pose_boat(p:Vector3,f:Vector3,surface_y:float,_dt:float)->void:
 			var shot:=pull[count%2]
 			shot.stream=rustle[count%rustle.size()]
 			shot.volume_db=-7.6+motion*1.77
-			shot.pitch_scale=.871+.042*speed
+			shot.pitch_scale=.871+.042*absf(speed)
 			shot.play()
 		count+=1
 	was_wet=splash_now

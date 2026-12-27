@@ -6,7 +6,8 @@ const Market=preload("res://scripts/market_sites.gd")
 const West=preload("res://scripts/west_sites.gd")
 const City=preload("res://scripts/city_district.gd")
 const Lake=preload("res://scripts/lake_sites.gd")
-const COUNT=Lake.FIRST+8
+const Valley=preload("res://scripts/ne_sites.gd")
+const COUNT=Valley.FIRST+18
 const TOPICS:=[
  "gate","house","camera","house","house","water","house","bird","tree","house","house","house","gate","bike",
  "gate","wall","wall","wall","tree","house","wall","tree","water","train","house","house","gate","water","gate","water","peak",
@@ -95,6 +96,12 @@ static func build(h)->Array:
   var pos:=Lake.landing(i+Lake.PIERS.size())
   var item:=record("bike","山湖",row[0],Vector2(pos.x,pos.z),row[3]+" 沿路依次穿过红旗，首次完赛和刷新纪录都能拿到奖金。","W 起步计时　·　Shift 加速　·　R 退赛",Lake.FIRST+Lake.PIERS.size()+i,"西山道  ·  骑行计时")
   item.match+=" 骑行 竞速 计时 赛道 电动车 挑战 比赛"
+  results.append(item)
+ for i in Valley.STOPS.size():
+  var r:Array=Valley.STOPS[i]
+  var pos:=Valley.landing(i)
+  var item:=record(r[1],Valley.group(i),r[0],Vector2(pos.x,pos.z),r[4],r[5],Valley.FIRST+i,"自由漫游    ·    游戏内高度 %d 米"%roundi(pos.y))
+  item.match+=(" 槐溪谷 槐溪村 东北部 乡村 农村 山区 乡野 山村 山路 徒步 " if i<Valley.TOWNS else " ")+r[6]
   results.append(item)
  return results
 static func refresh_stop(rows:Array,m)->void:

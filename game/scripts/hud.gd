@@ -613,10 +613,12 @@ func _process(_delta: float) -> void:
 		var trail=player.wall_guide
 		trail_status.text="%s  ·  余 %d m  ·  Enter %s"%[trail.destination,ceili(trail.meters_left),"继续" if trail.paused else "暂停"]
 	elif player.guided:
-		trail_status.text="%s    高度 %d m    还剩约 %d m    Enter 暂停"%[["主路","北脊","西山道","西山道返程","北岭步道","北岭下山"][player.branch],roundi(player.position.y),roundi(player.remaining[player.leg]+pos.distance_to(player.hike[player.leg]))]
+		trail_status.text="%s    高度 %d m    还剩约 %d m    Enter 暂停"%[["主路","北脊","西山道","西山道返程","北岭步道","北岭下山","槐溪山道","槐溪下山","海坨山道","海坨下山"][player.branch],roundi(player.position.y),roundi(player.remaining[player.leg]+pos.distance_to(player.hike[player.leg]))]
 	elif player.touring:
 		var metres:int=player.route_index if player.reverse_route else (player.west.road.size() if player.western_tour else player.north.road.size())-player.route_index
 		trail_status.text="%02d km/h   ·   距%s %.1f km   ·   Enter 停车"%[roundi(absf(player.bike_speed)*3.6),(("东口" if player.reverse_route else "北口") if player.western_tour else ("沙河" if player.reverse_route else "延庆")),metres*.001]
+	elif world.north and world.north.valley_distance(pos)<4. and not player.flying and (pos.x< -2000. or absf(pos.y+9680.)>5. or absf(pos.x+1024.)<4.):
+		trail_status.text=("海坨山道" if pos.x< -2000. else "槐溪山道")+("    Enter 上山   ·   Shift + Enter 下山" if not player.riding else "    Ctrl + E 下车步行")
 	elif world.north and world.north.ridge_distance(pos)<4. and not player.flying:
 		trail_status.text="北岭步道    Enter 上山   ·   Shift + Enter 下山" if not player.riding else "北岭步道    Ctrl + E 下车步行"
 	elif world.west and world.west.AREA.has_point(pos) and not player.flying:

@@ -5,6 +5,7 @@ extends Node
 const REFLECT:=1<<18
 const S=preload("res://scripts/lake_sites.gd")
 var tarn:ShaderMaterial
+var haituo:ShaderMaterial
 var h
 var mirror:SubViewport
 var eye:Camera3D
@@ -49,6 +50,10 @@ func _initialize()->void:
 	var w=h.world
 	mat=w.mats.water_material
 	tarn=w.west.get_node("LuxueTan").water
+	var resort=h.highlands.resort
+	if resort:
+		haituo=resort.water
+		_include(resort.get_node("Shore"))
 	_include(h.lake.structures)
 	_include(h.lake.skiff.skiff)
 	_include(h.lake.buoy)
@@ -108,6 +113,7 @@ func _apply_surface(enable:bool)->void:
 		epoch=.0
 
 func _height(p:Vector3)->float:
+	if haituo and absf(p.y-114.64)<24. and absf(p.x+3992.)<108. and absf(p.z+9896.)<75.:return 114.64
 	var lake_pos:=p-S.ORIGIN
 	if absf(lake_pos.y)<24. and absf(lake_pos.x)<178. and absf(lake_pos.z)<105.:return S.ORIGIN.y
 	if p.y<.179:return -100.
@@ -133,6 +139,7 @@ func _process(dt:float)->void:
 		place=f.origin
 		sheet=_height(f.origin)
 	var active:ShaderMaterial=tarn if is_equal_approx(sheet,S.ORIGIN.y) else h.world.mats.water_material
+	if haituo and is_equal_approx(sheet,114.64):active=haituo
 	if mat!=active:
 		_apply_surface(false)
 		mat.set_shader_parameter("mirror_map",null)

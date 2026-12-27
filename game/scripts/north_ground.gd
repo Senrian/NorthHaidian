@@ -7,6 +7,35 @@ const BLOCK:=128
 var ridge:=PackedVector2Array()
 var path_image:Image
 var path_mask:Texture2D
+const VALLEY:=Rect2(-4320.,-10848.,3712.,2384.)
+var valley:=PackedVector2Array()
+var alpine:=PackedVector2Array()
+var valley_map:Image
+var valley_tex:Texture2D
+
+func _init_valley()->void:
+	var f:=FileAccess.open("res://field/valley.bin",FileAccess.READ)
+	var magic:=f.get_buffer(4).get_string_from_ascii()
+	assert(magic=="VAL2")
+	valley=f.get_buffer(f.get_32()*8).to_vector2_array()
+	alpine=f.get_buffer(f.get_32()*8).to_vector2_array()
+	var levels:=f.get_buffer(f.get_32()).decompress(929*597*2,FileAccess.COMPRESSION_DEFLATE)
+	var mask:=f.get_buffer(f.get_32()).decompress(3712*2384*2,FileAccess.COMPRESSION_DEFLATE)
+	f.close()
+	valley_map=Image.create_from_data(3712,2384,false,Image.FORMAT_RG8,mask)
+	valley_tex=ImageTexture.create_from_image(valley_map)
+	var offset:=Vector2i((VALLEY.position-ORIGIN)/STEP)
+	for row in 597:
+		var start:=((row+offset.y)*GRID.x+offset.x)*4
+		for col in 929:grid.encode_u16(start+4*col,levels.decode_u16((row*929+col)*2))
+
+func valley_distance(p:Vector2)->float:
+	if not VALLEY.has_point(p):return 1000.
+	return valley_map.get_pixelv(Vector2i(p-VALLEY.position)).r*12.75
+
+func valley_clear(p:Vector2)->bool:
+	return VALLEY.has_point(p) and valley_map.get_pixelv(Vector2i(p-VALLEY.position)).g>.48
+
 var road:=PackedVector2Array()
 var grid:=PackedByteArray()
 var phase:=PackedByteArray()
@@ -39,6 +68,7 @@ func _init()->void:
 		for column in 224:
 			grid.encode_u16(j+column*4,shoulder.decode_u16((row*224+column)*2))
 	f.close()
+	_init_valley()
 	for j in road.size():
 		var key:=Vector2i((road[j]/64.).floor())
 		if not _cells.has(key):_cells[key]=[]
@@ -111,6 +141,7 @@ func build(w:CampusWorld)->void:
 	material.set_shader_parameter("canopy",ImageTexture.create_from_image(crown))
 	var shade:=Image.create_from_data(1025,1089,false,Image.FORMAT_RGB8,FileAccess.get_file_as_bytes("res://assets/horizon.bin"))
 	material.set_shader_parameter("horizon",ImageTexture.create_from_image(shade))
+	material.set_shader_parameter("valley_path",valley_tex)
 	material.set_shader_parameter("passage",path_mask)
 	material.set_shader_parameter("grid",ImageTexture.create_from_image(image))
 	var lanes:=Image.create_from_data(GRID.x,GRID.y,false,Image.FORMAT_RG8,phase)
@@ -203,6 +234,7 @@ func woodland(w:CampusWorld)->void:
 	var mat:=ShaderMaterial.new()
 	mat.shader=load("res://shaders/woodland.gdshader")
 	leaves=mat
+	mat.set_shader_parameter("valley",valley_tex)
 	mat.set_shader_parameter("passage",path_mask)
 	mat.set_shader_parameter("ridge_grid",material.get_shader_parameter("grid"))
 	mat.set_shader_parameter("mountain_sun",material.get_shader_parameter("mountain_sun"))
@@ -222,7 +254,7 @@ func woodland(w:CampusWorld)->void:
 		mm.buffer=f.get_buffer(n*64).to_float32_array()
 		var inst:=MultiMeshInstance3D.new()
 		inst.multimesh=mm
-		inst.extra_cull_margin=14.
+		inst.extra_cull_margin=126. if VALLEY.grow(260.).has_point(Vector2(mm.get_aabb().get_center().x,mm.get_aabb().get_center().z)) else 14.
 		inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		inst.visibility_range_end=2380.
 		woods.add_child(inst)
@@ -235,6 +267,8 @@ func woodland(w:CampusWorld)->void:
 		for i in range(0,nearby.size(),8):
 			var p:=Vector3(nearby[i],nearby[i+1],nearby[i+2])
 			var position:=Vector2(p.x,p.z)
+			if valley_clear(position):continue
+			if VALLEY.has_point(position):p.y=height(p.x,p.z)-.19
 			if ridge_distance(position)<4.6 or position.distance_to(Vector2(-6344.,-7938.81))<13. or position.distance_to(Vector2(-6324,-6836))<32. or position.distance_to(Vector2(-6270,-7378))<11.:continue
 			var key:=Vector3i(floori(p.x/112.),floori(p.z/112.),int(nearby[i+3]))
 			if not batches.has(key):batches[key]=[]

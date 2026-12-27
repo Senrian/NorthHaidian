@@ -139,6 +139,9 @@ func _outdoor(pos:Vector3,n:Vector3)->int:
 	if world.north and p.y< -2620.:
 		if absf(p.x+6324.)<5.485 and absf(p.y+6836.)<6.01 and pos.y>264.46:return BOARD
 		if absf(p.x+6270.)<5.31 and absf(p.y+7378.)<4.63 and pos.y>=165.24:return BOARD
+		if world.north.valley_distance(p)<3.:
+			if absf(p.y+10080.)<12.2 and absf(p.x+1064.)<3.9:return PAVING
+			return GRIT
 		if world.north.ridge_distance(p)<1.81:return GRIT
 	if _planks(p,pos.y):return BOARD
 	var q:=p-YARD

@@ -511,6 +511,7 @@ func _ground(p:Vector2,r:float)->bool:
 	_normal=UP
 	_mountain=false
 	if p.y< -2620.:
+		if north.valley_clear(p):return false
 		if p.y> -2625. or p.y< -11320. or p.x< -7674. or p.x>505.:return false
 		var q:Vector2=(p-north.ORIGIN)*.5
 		var bit:=roundi(q.y)*4097+roundi(q.x)
